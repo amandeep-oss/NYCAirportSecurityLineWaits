@@ -1,5 +1,5 @@
-<span><picture><img src="images/play_store_512_rounded.webp" width="256"/></picture></span>  &nbsp;&nbsp;
-<a href='https://play.google.com/store/apps/details?id=ca.amandeep.nycairportsecuritylinewaits&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img alt='Get it on Google Play' src='images/play_store_qr_code.webp' height="256"/></a> &nbsp;
+<img src="images/play_store_512_rounded.webp" alt="NYC Airports Security Lines app icon" width="256" height="256"/> &nbsp;&nbsp;
+<a href="https://play.google.com/store/apps/details?id=ca.amandeep.nycairportsecuritylinewaits&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1"><img src="images/play_store_qr_code.webp" alt="Get NYC Airports Security Lines on Google Play or scan the QR code" height="256"/></a>
 
 
 # NYC Airports Security Lines
@@ -19,6 +19,39 @@ Built with:
 * [Kotlin Flow](https://kotlinlang.org/docs/flow.html)
 * [Android ViewModels](https://developer.android.com/topic/libraries/architecture/viewmodel)
 * Framing screenshots with [framer](https://github.com/amandeepg/framer)
+
+## App icon assets
+
+The editable icon is `images/app_icon.svg`. Regenerate the launcher layers,
+Play upload PNG, README icon, and QR badge with:
+
+```sh
+python3 scripts/generate_launcher_icons.py
+python3 scripts/generate_readme_images.py
+```
+
+These scripts require `rsvg-convert`, ImageMagick, `qrencode`, and `zbarimg`.
+The QR generator checks that the badge opens the app's Play listing, including
+at the size displayed above. Its center keeps the Google Play triangle.
+
+## Google Play release
+
+The Play upload uses the `fullRelease` variant. Configure its existing upload key in
+`.signing/upload.properties`, using `upload-signing.properties.example` as a template.
+Keep the keystore and passwords out of Git. When entering passwords in a properties
+file, escape any literal backslash as `\\`.
+
+Build the signed bundle with:
+
+```sh
+./gradlew bundleFullRelease --quiet --console=plain
+```
+
+The output is `app/build/outputs/bundle/fullRelease/app-full-release.aab`.
+The bundle build requires all four signing properties and an existing keystore.
+Confirm its signing certificate matches the upload certificate in Play Console
+before uploading it. Debug builds and the CI `slimRelease` APK use the debug key;
+use `fullRelease` for Google Play.
 
 ## Screenshots
 <a href="https://raw.githubusercontent.com/amandeepg/NYCAirportSecurityLineWaits/master/images/frames/output/airport_selection.webp"><img src="images/frames/output/airport_selection.webp" width="45%"/></a> 
