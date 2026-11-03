@@ -1,0 +1,6 @@
+# Copy to .signing/upload.properties. This local file and keystores are ignored by Git.
+# Paths are relative to the project root, or may be absolute.
+storeFile=/absolute/path/to/upload-keystore.jks
+keyAlias=key0
+storePassword=
+keyPassword=

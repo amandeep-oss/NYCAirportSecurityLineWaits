@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -11,6 +12,15 @@ plugins {
 
 apply(plugin = "com.android.compose.screenshot")
 
+val uploadSigningFile = rootProject.file(".signing/upload.properties")
+val uploadSigning = Properties().apply {
+    if (uploadSigningFile.isFile) {
+        uploadSigningFile.inputStream().use { load(it) }
+    }
+}
+val uploadSigningFields = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val hasUploadSigning = uploadSigningFields.all { !uploadSigning.getProperty(it).isNullOrBlank() }
+
 android {
     compileSdk = 37
 
@@ -18,13 +28,23 @@ android {
         applicationId = "ca.amandeep.nycairportsecuritylinewaits"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.2"
 
         vectorDrawables {
             useSupportLibrary = true
         }
-        signingConfig = signingConfigs.getByName("debug")
+    }
+
+    signingConfigs {
+        if (hasUploadSigning) {
+            create("upload") {
+                storeFile = rootProject.file(uploadSigning.getProperty("storeFile"))
+                storePassword = uploadSigning.getProperty("storePassword")
+                keyAlias = uploadSigning.getProperty("keyAlias")
+                keyPassword = uploadSigning.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -41,9 +61,13 @@ android {
     productFlavors {
         create("full") {
             dimension = "tier"
+            if (hasUploadSigning) {
+                signingConfig = signingConfigs.getByName("upload")
+            }
         }
         create("slim") {
             dimension = "tier"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -60,6 +84,22 @@ android {
         }
     }
     namespace = "ca.amandeep.nycairportsecuritylinewaits"
+}
+
+val validateUploadSigning = tasks.register("validateUploadSigning") {
+    doLast {
+        check(hasUploadSigning) {
+            "Configure .signing/upload.properties with storeFile, storePassword, keyAlias, and keyPassword " +
+                "before building the Play upload bundle. See README.md."
+        }
+        check(rootProject.file(uploadSigning.getProperty("storeFile")).isFile) {
+            "The upload keystore configured in .signing/upload.properties does not exist."
+        }
+    }
+}
+
+tasks.matching { it.name == "bundleFullRelease" }.configureEach {
+    dependsOn(validateUploadSigning)
 }
 
 androidComponents {
