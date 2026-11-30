@@ -22,7 +22,11 @@ val uploadSigningFields = listOf("storeFile", "storePassword", "keyAlias", "keyP
 val hasUploadSigning = uploadSigningFields.all { !uploadSigning.getProperty(it).isNullOrBlank() }
 
 android {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "ca.amandeep.nycairportsecuritylinewaits"
