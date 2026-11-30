@@ -43,7 +43,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun getWaitTimes(airportCode: AirportCode): Flow<MainUiState> =
         connectivity.withIndex().flatMapLatest { (index, state) ->
             when (state) {
-                ConnectionState.Available -> observeOnlineWaitTimes(airportCode, waitUntilDue = index > 0)
+                ConnectionState.Available -> {
+                    observeOnlineWaitTimes(airportCode, waitUntilDue = index > 0)
+                }
+
                 ConnectionState.Unavailable -> {
                     val cached = airportRepository.recentWaitTimes(airportCode)
                     if (cached == null) emptyFlow() else flowOf(cached.toUiState(airportCode))

@@ -1,3 +1,4 @@
+import de.fayard.refreshVersions.core.versionFor
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -30,7 +31,7 @@ val hasUploadSigning = uploadSigningFields.all { !uploadSigning.getProperty(it).
 android {
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
 
@@ -88,6 +89,9 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
     experimentalProperties["android.experimental.enableScreenshotTest"] = true
     packaging {
         resources {
@@ -142,19 +146,56 @@ kotlin {
 }
 
 dependencies {
+    // Keep indirect Android runtime libraries on their tested stable versions.
+    constraints {
+        implementation("androidx.annotation:annotation:${versionFor("version.androidx.annotation")}")
+        implementation("androidx.annotation:annotation-experimental:${versionFor("version.androidx.annotation-experimental")}")
+        implementation("androidx.appcompat:appcompat-resources:${versionFor("version.androidx.appcompat")}")
+        implementation("androidx.autofill:autofill:${versionFor("version.androidx.autofill")}")
+        implementation("androidx.collection:collection-ktx:${versionFor("version.androidx.collection")}")
+        implementation("androidx.concurrent:concurrent-futures:${versionFor("version.androidx.concurrent")}")
+        implementation("androidx.customview:customview:${versionFor("version.androidx.customview")}")
+        implementation("androidx.customview:customview-poolingcontainer:${versionFor("version.androidx.customview-poolingcontainer")}")
+        implementation("androidx.fragment:fragment:${versionFor("version.androidx.fragment")}")
+        implementation("androidx.graphics:graphics-shapes:${versionFor("version.androidx.graphics-shapes")}")
+        implementation("androidx.loader:loader:${versionFor("version.androidx.loader")}")
+        implementation("androidx.navigationevent:navigationevent-compose:${versionFor("version.androidx.navigationevent")}")
+        implementation("androidx.profileinstaller:profileinstaller:${versionFor("version.androidx.profileinstaller")}")
+        implementation("androidx.startup:startup-runtime:${versionFor("version.androidx.startup")}")
+        implementation("androidx.tracing:tracing:${versionFor("version.androidx.tracing")}")
+        implementation("androidx.vectordrawable:vectordrawable-animated:${versionFor("version.androidx.vectordrawable")}")
+        implementation("androidx.versionedparcelable:versionedparcelable:${versionFor("version.androidx.versionedparcelable")}")
+        implementation("androidx.viewpager:viewpager:${versionFor("version.androidx.viewpager")}")
+        implementation("androidx.window:window:${versionFor("version.androidx.window")}")
+        implementation("com.google.android.gms:play-services-basement:${versionFor("version.com.google.android.gms.play-services-basement")}")
+        implementation("com.google.android.gms:play-services-tasks:${versionFor("version.com.google.android.gms.play-services-tasks")}")
+        implementation("com.google.errorprone:error_prone_annotations:${versionFor("version.com.google.errorprone")}")
+        implementation("com.google.firebase:firebase-measurement-connector:${versionFor("version.firebase-measurement-connector")}")
+        implementation("org.jetbrains:annotations:${versionFor("version.org.jetbrains.annotations")}")
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:${versionFor("version.kotlin")}")
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:${versionFor("version.kotlin")}")
+        implementation("org.jspecify:jspecify:${versionFor("version.org.jspecify")}")
+    }
+
     implementation(AndroidX.activity.compose)
     implementation(AndroidX.constraintLayout.compose)
     implementation("androidx.compose.material3:material3:_")
     implementation("androidx.compose.material3:material3-window-size-class:_")
     implementation("androidx.compose.material:material:_")
+    implementation("androidx.compose.material:material-ripple:_")
+    implementation("androidx.compose.animation:animation:_")
+    implementation("androidx.compose.foundation:foundation:_")
     implementation("androidx.compose.ui:ui:_")
     implementation(AndroidX.core.ktx)
     implementation(AndroidX.core.splashscreen)
+    implementation("androidx.datastore:datastore-preferences:_")
     implementation(AndroidX.lifecycle.runtime.compose)
     implementation(AndroidX.lifecycle.runtime.ktx)
     implementation(AndroidX.lifecycle.viewModelKtx)
     implementation(AndroidX.navigation.compose)
     implementation(KotlinX.collections.immutable)
+    implementation(KotlinX.coroutines.android)
+    implementation(platform("org.jetbrains.kotlinx:kotlinx-serialization-bom:_"))
     implementation("androidx.compose.material:material-icons-extended:_")
 
     implementation(Square.moshi.adapters)
@@ -164,6 +205,7 @@ dependencies {
     implementation(Square.retrofit2)
     // Update Retrofit's OkHttp dependency to pick up the TLS certificate blocklist fix.
     implementation(Square.OkHttp3.okHttp)
+    implementation("com.squareup.okio:okio:_")
 
     implementation("com.github.ajalt:timberkt:_")
     implementation(JakeWharton.timber)
@@ -179,7 +221,9 @@ dependencies {
     add("screenshotTestImplementation", "androidx.compose.ui:ui-tooling:_")
     add("screenshotTestImplementation", "com.android.tools.screenshot:screenshot-validation-api:_")
 
-    testImplementation("junit:junit:_")
+    testImplementation(platform("org.junit:junit-bom:_"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 licensee {
