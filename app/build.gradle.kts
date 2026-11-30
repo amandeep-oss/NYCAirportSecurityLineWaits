@@ -162,6 +162,8 @@ dependencies {
     ksp(Square.moshi.kotlinCodegen)
     implementation(Square.retrofit2.converter.moshi)
     implementation(Square.retrofit2)
+    // Update Retrofit's OkHttp dependency to pick up the TLS certificate blocklist fix.
+    implementation(Square.OkHttp3.okHttp)
 
     implementation("com.github.ajalt:timberkt:_")
     implementation(JakeWharton.timber)
