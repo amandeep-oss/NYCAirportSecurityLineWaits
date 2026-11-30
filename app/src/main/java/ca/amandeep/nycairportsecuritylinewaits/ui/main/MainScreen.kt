@@ -33,12 +33,15 @@ import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Surface
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,6 +74,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ca.amandeep.nycairportsecuritylinewaits.R
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportCode
@@ -88,6 +92,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlin.system.measureTimeMillis
 import kotlin.time.Duration.Companion.milliseconds
 
+private const val SELECTION_ROUTE = "selection"
+private const val ABOUT_ROUTE = "about"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @Composable
 fun MainScreen(
@@ -99,9 +106,12 @@ fun MainScreen(
     val connectivityState by remember(context) { context.observeConnectivity() }
         .collectAsStateWithLifecycle(initialValue = context.currentConnectivityState)
     val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val route = backStackEntry?.destination?.route
+    val isAbout = route == ABOUT_ROUTE
     val colorScheme = MaterialTheme.colorScheme
     val isDarkTheme = isAppInDarkTheme()
-    val backgroundColor = if (titleAirportCode == null) {
+    val backgroundColor = if (titleAirportCode == null || isAbout) {
         colorScheme.surface
     } else {
         if (isDarkTheme) colorScheme.surface else colorScheme.surfaceVariant
@@ -112,6 +122,12 @@ fun MainScreen(
             TitleAndBackBar(
                 titleAirportCode = titleAirportCode,
                 navController = navController,
+                isAbout = isAbout,
+                onOpenAbout = if (route == SELECTION_ROUTE) {
+                    { navController.navigate(ABOUT_ROUTE) }
+                } else {
+                    null
+                },
             )
         },
     ) { innerPadding ->
@@ -120,11 +136,11 @@ fun MainScreen(
                 .fillMaxSize()
                 .background(backgroundColor),
         ) {
-            if (titleAirportCode == null && connectivityState == ConnectionState.Available) {
+            if (titleAirportCode == null && !isAbout && connectivityState == ConnectionState.Available) {
                 AirportDecoration()
             }
-            NavHost(navController = navController, startDestination = "selection") {
-                slideAnimatedComposable("selection") {
+            NavHost(navController = navController, startDestination = SELECTION_ROUTE) {
+                slideAnimatedComposable(SELECTION_ROUTE) {
                     // Clear the title when we navigate to the main selection screen
                     LaunchedEffect(Unit) {
                         titleAirportCode = null
@@ -132,6 +148,9 @@ fun MainScreen(
                     Box(Modifier.padding(innerPadding)) {
                         Selection(navigateTo = navController::navigate)
                     }
+                }
+                slideAnimatedComposable(ABOUT_ROUTE) {
+                    AboutScreen(modifier = Modifier.padding(innerPadding))
                 }
                 // Create a details screen for each airport
                 AirportCode.entries.forEach { airportCode ->
@@ -285,29 +304,54 @@ fun TitleAndBackBar(
     titleAirportCode: AirportCode?,
     navController: NavHostController,
     modifier: Modifier = Modifier,
+    isAbout: Boolean = false,
+    onOpenAbout: (() -> Unit)? = null,
 ) = TopAppBar(
     modifier = modifier,
-    // Title that shows the airport code and name when an airport is selected
-    // and the title of the app when no airport is selected
     title = {
-        Crossfade(
-            targetState = titleAirportCode,
-            label = "title crossfade",
-        ) { title ->
-            Column {
-                Text(title?.shortCode ?: stringResource(id = R.string.app_name))
-                Text(title?.fullName.orEmpty(), fontSize = 13.sp)
+        if (isAbout) {
+            Text(stringResource(R.string.about))
+        } else {
+            Crossfade(
+                targetState = titleAirportCode,
+                label = "title crossfade",
+            ) { title ->
+                Column {
+                    Text(title?.shortCode ?: stringResource(id = R.string.app_name))
+                    Text(title?.fullName.orEmpty(), fontSize = 13.sp)
+                }
             }
         }
     },
-    // Back button that shows when an airport is selected
     navigationIcon = {
         Box(modifier = Modifier.animateContentSize()) {
-            if (titleAirportCode != null) {
+            if (titleAirportCode != null || isAbout) {
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.back),
+                    )
+                }
+            }
+        }
+    },
+    actions = {
+        if (onOpenAbout != null) {
+            Box {
+                var expanded by remember { mutableStateOf(false) }
+                IconButton(onClick = { expanded = true }) {
+                    Icon(
+                        imageVector = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.more_options),
+                    )
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.about)) },
+                        onClick = {
+                            expanded = false
+                            onOpenAbout()
+                        },
                     )
                 }
             }
