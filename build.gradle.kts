@@ -11,6 +11,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") apply false
     id("org.jmailen.kotlinter") apply false
     id("app.cash.licensee") apply false
+    id("com.google.gms.google-services") apply false
+    id("com.google.firebase.crashlytics") apply false
 }
 
 tasks.register("clean") {

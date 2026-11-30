@@ -41,6 +41,11 @@ The Play upload uses the `fullRelease` variant. Configure its existing upload ke
 Keep the keystore and passwords out of Git. When entering passwords in a properties
 file, escape any literal backslash as `\\`.
 
+For Crashlytics-enabled releases, download the Android app configuration from the
+[Firebase project](https://console.firebase.google.com/project/nyc-airports-security-lines/overview)
+and place it at `app/google-services.json`. The file is ignored by Git. Debug builds
+have automatic crash reporting disabled.
+
 Build the signed bundle with:
 
 ```sh

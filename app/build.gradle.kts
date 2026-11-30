@@ -12,6 +12,12 @@ plugins {
 
 apply(plugin = "com.android.compose.screenshot")
 
+val hasFirebaseConfig = file("google-services.json").isFile
+if (hasFirebaseConfig) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 val uploadSigningFile = rootProject.file(".signing/upload.properties")
 val uploadSigning = Properties().apply {
     if (uploadSigningFile.isFile) {
@@ -158,6 +164,10 @@ dependencies {
 
     implementation("com.github.ajalt:timberkt:_")
     implementation(JakeWharton.timber)
+
+    if (hasFirebaseConfig) {
+        implementation("com.google.firebase:firebase-crashlytics:_")
+    }
 
     add("ktlint", "io.nlopez.compose.rules:ktlint:_")
 
