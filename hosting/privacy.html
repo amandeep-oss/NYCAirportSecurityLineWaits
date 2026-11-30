@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="How NYC Airports Security Lines handles airport wait-time requests and crash diagnostics.">
+  <meta name="referrer" content="no-referrer">
+  <title>Privacy Policy · NYC Airports Security Lines</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #fbfaf6;
+      --ink: #1d302e;
+      --text: #394846;
+      --muted: #506461;
+      --link: #09645e;
+      --rule: #d1ded8;
+      --band: #e4eee8;
+      --wash: #f7e5d3;
+      font-family: system-ui, sans-serif;
+      font-size: 100%;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #14201f;
+        --ink: #f5f4eb;
+        --text: #d5ded9;
+        --muted: #b0c5be;
+        --link: #a0ddd2;
+        --rule: #405955;
+        --band: #213b37;
+        --wash: #352e2a;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--text); line-height: 1.7; }
+    .wrap { width: min(67rem, 100% - clamp(2.5rem, 9vw, 7rem)); margin-inline: auto; }
+    a {
+      color: var(--link);
+      text-underline-offset: .22em;
+      text-decoration-thickness: .08em;
+      transition: color 150ms ease, text-decoration-thickness 150ms ease;
+    }
+    a:hover { text-decoration-thickness: .16em; }
+    a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 2px; }
+    .skip { position: absolute; inset: .75rem auto auto .75rem; translate: 0 -200%; }
+    .skip:focus { translate: 0; background: var(--paper); padding: .5rem .75rem; z-index: 1; }
+    .masthead {
+      border-block-end: 1px solid var(--rule);
+      background: linear-gradient(110deg, var(--band) 32%, var(--wash));
+    }
+    .masthead .wrap { padding-block: clamp(2.25rem, 7vw, 5.25rem) clamp(2.75rem, 7vw, 5rem); }
+    .brand { display: flex; align-items: center; gap: .8rem; color: var(--ink); font-weight: 680; }
+    .brand img { width: 3.25rem; height: 3.25rem; flex: none; }
+    h1, h2 { margin: 0; font-family: ui-serif, Georgia, serif; font-weight: 500; color: var(--ink); }
+    h1 { font-size: clamp(3rem, 9vw, 6.25rem); line-height: 1.02; letter-spacing: -.052em; margin-block: 1.25rem .9rem; }
+    .date { margin: 0; color: var(--muted); font-size: .9375rem; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.6fr);
+      column-gap: clamp(2rem, 7vw, 6rem);
+      align-items: start;
+      padding-block: clamp(2rem, 6vw, 4rem) clamp(3.25rem, 8vw, 6rem);
+    }
+    nav { position: sticky; top: 2rem; font-size: .9375rem; }
+    nav h2 { font: 650 .8125rem/1.5 system-ui, sans-serif; }
+    nav ul { list-style: none; padding: 0; margin: .5rem 0 0; }
+    nav a { display: inline-block; min-block-size: 2.75rem; padding-block: .58rem; }
+    article { max-width: 43rem; }
+    article > p { font-size: 1.125rem; margin-top: 0; }
+    section { border-block-start: 1px solid var(--rule); margin-block-start: 1.8rem; padding-block-start: 1.6rem; scroll-margin-top: 1.25rem; }
+    section h2 { font-size: clamp(1.8rem, 4vw, 2.35rem); letter-spacing: -.03em; line-height: 1.12; }
+    section p { margin: .75rem 0 0; }
+    section:target h2 { color: var(--link); }
+    footer { border-block-start: 1px solid var(--rule); color: var(--muted); font-size: .875rem; }
+    footer .wrap { padding-block: 1.25rem; }
+    footer a { display: inline-block; padding-block: .55rem; }
+
+    @media (max-width: 46rem) {
+      .layout { grid-template-columns: 1fr; row-gap: 1.7rem; }
+      nav { position: static; padding-block-end: 1rem; border-block-end: 1px solid var(--rule); }
+      nav ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+      .masthead .wrap { animation: appear 300ms ease-out both; }
+      @keyframes appear {
+        from { opacity: 0; translate: 0 .35rem; }
+        to { opacity: 1; translate: 0; }
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#policy">Skip to policy</a>
+
+  <header class="masthead">
+    <div class="wrap">
+      <div class="brand">
+        <img src="nyc-airports-security-lines.webp" width="52" height="52" alt="">
+        <span>NYC Airports Security Lines</span>
+      </div>
+      <h1>Privacy Policy</h1>
+      <p class="date">Updated <time datetime="2026-11-21">November 21, 2026</time></p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <nav aria-labelledby="contents">
+      <h2 id="contents">On this page</h2>
+      <ul>
+        <li><a href="#airport-wait-times">Airport wait times</a></li>
+        <li><a href="#crash-reporting">Crash reporting</a></li>
+        <li><a href="#retention-and-deletion">Retention and deletion</a></li>
+      </ul>
+    </nav>
+
+    <article id="policy" aria-label="Privacy Policy" tabindex="-1">
+      <p>Amandeep Grewal operates NYC Airports Security Lines. For privacy questions or requests, email <a href="mailto:me@amandeep.ca">me@amandeep.ca</a>.</p>
+
+      <section id="airport-wait-times" aria-labelledby="airport-wait-times-heading">
+        <h2 id="airport-wait-times-heading">Airport wait times</h2>
+        <p>When you view or refresh an airport, the app sends the selected airport code over HTTPS to an airport wait-times service hosted on Microsoft Azure. The service receives the IP address used for the connection as part of the request.</p>
+        <p>The app uses the response to display security wait estimates and keeps the latest readings in memory until the app process stops or new readings replace them. You can use the app without an account or granting access to your device’s location. The airport service operator manages any server-side logging and retention.</p>
+      </section>
+
+      <section id="crash-reporting" aria-labelledby="crash-reporting-heading">
+        <h2 id="crash-reporting-heading">Crash reporting</h2>
+        <p>In releases with crash reporting enabled, the app sends diagnostics to Google Firebase Crashlytics to help diagnose and fix crashes and app freezes. Reports may include a stack trace, the time of the error, the app version, the device model and operating system version, app and device state, and randomly assigned installation identifiers.</p>
+        <p>Firebase also receives technical information about app sessions to measure stability. The app sends this information over HTTPS.</p>
+      </section>
+
+      <section id="retention-and-deletion" aria-labelledby="retention-and-deletion-heading">
+        <h2 id="retention-and-deletion-heading">Retention and deletion</h2>
+        <p>Firebase Crashlytics keeps crash traces and their associated identifiers for 90 days before beginning to remove them from its live and backup systems. See <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a> for details.</p>
+        <p>To ask about data handling or request deletion of information I hold, email <a href="mailto:me@amandeep.ca">me@amandeep.ca</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap"><a href="#top">Back to top ↑</a></div>
+  </footer>
+</body>
+</html>
