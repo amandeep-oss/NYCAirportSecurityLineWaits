@@ -18,14 +18,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -137,7 +143,7 @@ fun MainScreen(
                 .background(backgroundColor),
         ) {
             if (titleAirportCode == null && !isAbout && connectivityState == ConnectionState.Available) {
-                AirportDecoration()
+                AirportDecoration(reserveNavigationInset = true)
             }
             NavHost(navController = navController, startDestination = SELECTION_ROUTE) {
                 slideAnimatedComposable(SELECTION_ROUTE) {
@@ -272,12 +278,19 @@ private fun MainScreenContent(
 }
 
 @Composable
-private fun BoxScope.AirportDecoration() {
+private fun BoxScope.AirportDecoration(reserveNavigationInset: Boolean = false) {
+    val navigationInset = if (reserveNavigationInset) {
+        Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+    } else {
+        Modifier
+    }
     Icon(
         modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .then(navigationInset)
+            .padding(bottom = 12.dp)
             .size(130.dp)
-            .alpha(0.15f)
-            .align(Alignment.BottomCenter),
+            .alpha(0.15f),
         painter = painterResource(R.drawable.statue_of_liberty),
         contentDescription = null,
     )
@@ -316,9 +329,13 @@ fun TitleAndBackBar(
                 targetState = titleAirportCode,
                 label = "title crossfade",
             ) { title ->
-                Column {
-                    Text(title?.shortCode ?: stringResource(id = R.string.app_name))
-                    Text(title?.fullName.orEmpty(), fontSize = 13.sp)
+                if (title == null) {
+                    Text(stringResource(R.string.app_name))
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(title.shortCode)
+                        Text(title.fullName, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }
@@ -410,8 +427,8 @@ fun Selection(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 28.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 28.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.Top),
         ) {
             Text(
@@ -422,7 +439,6 @@ fun Selection(
                 ),
                 color = colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(6.dp))
             selectableAirports.forEach { airport ->
                 AirportSelectionCard(
                     airport = airport,
@@ -448,24 +464,29 @@ private fun AirportSelectionCard(
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = airport.shortName,
-                style = MaterialTheme.typography.displayMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    fontStyle = FontStyle.Italic,
-                    letterSpacing = 1.sp,
-                ),
-                color = colorScheme.onSurface,
-            )
-            Text(
-                text = airport.fullName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurfaceVariant,
-            )
+        BoxWithConstraints(Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
+            val compact = maxWidth < 250.dp
+            val nameStyle = if (compact) {
+                MaterialTheme.typography.headlineMedium
+            } else {
+                MaterialTheme.typography.displayMedium
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = airport.shortName,
+                    style = nameStyle.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontStyle = FontStyle.Italic,
+                        letterSpacing = if (compact) 0.5.sp else 1.sp,
+                    ),
+                    color = colorScheme.onSurface,
+                )
+                Text(
+                    text = airport.fullName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

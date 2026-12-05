@@ -15,8 +15,12 @@
     <string name="terminal_subtitle_lga_c">Delta</string>
     <string name="gates">Gates</string>
     <string name="all">All</string>
+    <string name="all_gates">All gates</string>
+    <string name="gate_range">Gates %1$s</string>
     <string name="closed">Closed</string>
     <string name="wait_time_unavailable">Unavailable</string>
+    <string name="wait_time_no_data">No data</string>
+    <string name="precheck_status">PreCheck: %1$s</string>
     <string name="min">min</string>
     <string name="mins">mins</string>
     <string name="load_error_title">Couldn\'t load wait times</string>

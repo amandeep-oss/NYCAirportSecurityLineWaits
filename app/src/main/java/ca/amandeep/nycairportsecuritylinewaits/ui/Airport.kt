@@ -14,15 +14,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +39,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -52,21 +52,18 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstrainedLayoutReference
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.ConstraintLayoutBaseScope
-import androidx.constraintlayout.compose.ConstraintSet
 import ca.amandeep.nycairportsecuritylinewaits.R
 import ca.amandeep.nycairportsecuritylinewaits.data.model.Queue
 import ca.amandeep.nycairportsecuritylinewaits.data.model.QueueType
@@ -82,23 +79,12 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import java.util.Date
 
-private const val MIN_OFFSET = 5
-private const val COLUMNS_MARGIN = 8
-
-private const val CLOSED_ALPHA = 0.3f
-
 private val OFFWHITE_BORDER = Color(0xFFF6F6F6)
 
 private val TERMINAL_RED = Color(200, 60, 43)
 private val TERMINAL_BLUE = Color(18, 50, 154)
 private val TERMINAL_GREEN = Color(79, 174, 79)
 private val TERMINAL_YELLOW = Color(248, 207, 70)
-
-private data class GatesId(val i: Int = -1)
-
-private data class GeneralId(val i: Int = -1)
-
-private data class PreId(val i: Int = -1)
 
 @Composable
 fun AirportScreen(
@@ -107,36 +93,38 @@ fun AirportScreen(
     modifier: Modifier = Modifier,
 ) {
     val isStale = uiState.hasError || connectivityState == ConnectionState.Unavailable
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(
-            horizontal = 16.dp,
-            vertical = 16.dp,
-        ),
-    ) {
-        item {
-            AnimatedVisibility(
-                visible = isStale,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
-            ) {
-                ErrorBar(
-                    connectivityState = connectivityState,
-                    lastUpdated = uiState.lastUpdated,
-                )
-            }
+    Column(modifier.fillMaxSize()) {
+        AnimatedVisibility(
+            visible = isStale,
+            enter = expandVertically(),
+            exit = shrinkVertically(),
+        ) {
+            ErrorBar(
+                connectivityState = connectivityState,
+                lastUpdated = uiState.lastUpdated,
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+            )
         }
-        items(uiState.airport.terminals) { (terminal, gates) ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(6.dp),
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-            ) {
-                LoadedAirportCard(gates, terminal, isStale)
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                top = if (isStale) 12.dp else 16.dp,
+                end = 16.dp,
+                bottom = 16.dp,
+            ),
+        ) {
+            items(uiState.airport.terminals) { (terminal, gates) ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(6.dp),
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                ) {
+                    LoadedAirportCard(gates, terminal, isStale)
+                }
             }
         }
     }
@@ -155,20 +143,21 @@ private fun LoadedAirportCard(
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.sp,
+        letterSpacing = 0.5.sp,
     )
     val titleStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
     val singleGateGroup =
         gates.firstOrNull()?.first?.startsWith("all", ignoreCase = true) == true
-    val allPrecheckClosed = gates.all { it.second.preCheck?.queueOpen != true }
-
     Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             if (terminal != Terminal.SWF_MAIN && SHOW_TERMINAL_ICONS) {
                 Text(
                     terminal.identifier,
@@ -231,7 +220,6 @@ private fun LoadedAirportCard(
                     },
                     fontWeight = if (terminal == Terminal.EWR_B) FontWeight.SemiBold else FontWeight.Black,
                 )
-                Spacer(Modifier.width(10.dp))
             }
             Text(
                 text = when (terminal) {
@@ -242,7 +230,6 @@ private fun LoadedAirportCard(
                 style = titleStyle,
             )
             terminalSubtitleRes(terminal)?.let { subtitleRes ->
-                Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(subtitleRes),
                     modifier = Modifier.alignByBaseline(),
@@ -253,204 +240,138 @@ private fun LoadedAirportCard(
         }
 
         if (singleGateGroup) {
-            val queues = gates.firstOrNull()?.second
-            if (queues != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
-                ) {
-                    QueueSummary(
-                        label = stringResource(R.string.general_line).uppercase(),
-                        queue = queues.general,
-                        labelStyle = labelStyle,
-                        isStale = isStale,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (!allPrecheckClosed && queues.preCheck != null) {
-                        QueueSummary(
-                            label = stringResource(R.string.pre_short),
-                            queue = queues.preCheck,
-                            labelStyle = labelStyle,
-                            isStale = isStale,
-                            modifier = Modifier.weight(1f),
-                            showCheck = true,
-                        )
-                    }
-                }
-            }
-        } else {
-            val constraintSet = ConstraintSet {
-                val generalLabel = createRefFor(GeneralId())
-                val preLabel = createRefFor(PreId())
-                val margin = COLUMNS_MARGIN.dp
-
-                val gatesLabel = createRefFor(GatesId())
-
-                val gateRefs =
-                    gates.indices.map { createRefFor(GatesId(it)) }
-                val generalRefs =
-                    gates.indices.map { createRefFor(GeneralId(it)) }
-                val preRefs =
-                    gates.indices.map { createRefFor(PreId(it)) }
-
-                val endGate =
-                    createEndBarrier(gateRefs + gatesLabel, margin)
-                val endGeneral =
-                    createEndBarrier(generalRefs + generalLabel, margin)
-                val endPre =
-                    createEndBarrier(preRefs + preLabel, margin)
-
-                gates.indices.forEach { i ->
-                    val bottomBarrier =
-                        if (i > 0) {
-                            createBottomBarrier(
-                                gateRefs[i - 1],
-                                generalRefs[i - 1],
-                                preRefs[i - 1],
-                                margin = (-MIN_OFFSET / 2).dp,
-                            )
-                        } else {
-                            null
-                        }
-
-                    constrain(gateRefs[i]) {
-                        top.linkTo(bottomBarrier ?: gatesLabel.bottom)
-                        start.linkTo(parent.start)
-                        bottom.linkTo(generalRefs[i].bottom)
-                        bottom.linkTo(preRefs[i].bottom)
-                    }
-                    constrain(generalRefs[i]) {
-                        top.linkTo(bottomBarrier ?: gatesLabel.bottom)
-                        start.linkTo(endGate)
-                        end.linkTo(endGeneral)
-                        bottom.linkTo(gateRefs[i].bottom)
-                        bottom.linkTo(preRefs[i].bottom)
-                    }
-                    constrain(preRefs[i]) {
-                        top.linkTo(bottomBarrier ?: gatesLabel.bottom)
-                        start.linkTo(endGeneral)
-                        end.linkTo(endPre)
-                        bottom.linkTo(gateRefs[i].bottom)
-                        bottom.linkTo(generalRefs[i].bottom)
-                    }
-                }
-
-                constrain(gatesLabel) {
-                    top.linkTo(parent.top)
-                    start.linkTo(parent.start)
-                }
-                constrain(generalLabel) {
-                    top.linkTo(gatesLabel.top)
-                    start.linkTo(endGate ?: parent.start)
-                    end.linkTo(endGeneral)
-                }
-                constrain(preLabel) {
-                    top.linkTo(gatesLabel.top)
-                    bottom.linkTo(gatesLabel.bottom)
-                    start.linkTo(endGeneral)
-                    end.linkTo(endPre)
-                }
-            }
-            ConstraintLayout(
-                constraintSet = constraintSet,
-                Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    stringResource(R.string.gates).uppercase(),
-                    Modifier.layoutId(GatesId()),
-                    style = labelStyle,
-                )
-                GeneralLabel(labelStyle)
-                if (!allPrecheckClosed) {
-                    PrecheckLabel(labelStyle)
-                }
-
-                gates.forEachIndexed { i, (gate, queues) ->
-                    Text(
-                        if (gate.equals("All gates", ignoreCase = true)) {
-                            stringResource(R.string.all)
-                        } else {
-                            gateLabel(terminal, gate)
-                        },
-                        Modifier
-                            .layoutId(GatesId(i))
-                            .alpha(if (queues.bothClosed) CLOSED_ALPHA else 1f),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    GeneralQueueCell(
-                        queues = queues,
-                        isStale = isStale,
-                        modifier = Modifier.layoutId(GeneralId(i)),
-                    )
-                    PrecheckQueueCell(
-                        queues = queues,
-                        isStale = isStale,
-                        showEmpty = true,
-                        modifier = Modifier.layoutId(PreId(i)),
-                    )
-                }
-            }
+            val queues = gates.first().second
+            QueueReadings(queues, labelStyle, isStale, showPrecheck = queues.preCheck?.queueOpen == true)
+        } else if (gates.isNotEmpty()) {
+            GateWaitTimes(gates, terminal, labelStyle, isStale)
         }
     }
 }
 
 @Composable
-private fun PrecheckLabel(
-    labelStyle: TextStyle,
-) {
-    Row(
-        modifier = Modifier.layoutId(PreId()),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.pre_short),
-            style = labelStyle,
-        )
-        Spacer(Modifier.width(4.dp))
-        PrecheckBadge(
-            color = labelStyle.color,
-            contentDescription = stringResource(R.string.precheck),
-        )
-    }
-}
-
-@Composable
-private fun GeneralLabel(
-    labelStyle: TextStyle,
-) {
-    Text(
-        stringResource(R.string.general_line).uppercase(),
-        Modifier.layoutId(GeneralId()),
-        style = labelStyle,
-    )
-}
-
-@Composable
-private fun QueueSummary(
-    label: String,
-    queue: Queue?,
+private fun GateWaitTimes(
+    gates: ImmutableList<Pair<String, Queues>>,
+    terminal: Terminal,
     labelStyle: TextStyle,
     isStale: Boolean,
-    modifier: Modifier = Modifier,
-    showCheck: Boolean = false,
 ) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(text = label, style = labelStyle)
-            if (showCheck) {
-                Spacer(Modifier.width(4.dp))
-                PrecheckBadge(
-                    color = labelStyle.color,
-                    contentDescription = null,
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val useTable = maxWidth / LocalDensity.current.fontScale >= 250.dp
+        Column(verticalArrangement = Arrangement.spacedBy(if (useTable) 8.dp else 12.dp)) {
+            if (useTable) {
+                GateTableRow(
+                    gate = { Text(stringResource(R.string.gates).uppercase(), style = labelStyle) },
+                    general = { QueueLabel(labelStyle) },
+                    precheck = { QueueLabel(labelStyle, precheck = true) },
                 )
             }
+            gates.forEachIndexed { index, (gate, queues) ->
+                val allGates = gate.equals("All gates", ignoreCase = true)
+                val gateName = if (allGates) {
+                    stringResource(R.string.all)
+                } else {
+                    gateLabel(terminal, gate)
+                }
+                if (useTable) {
+                    GateTableRow(
+                        gate = { Text(gateName, style = MaterialTheme.typography.bodySmall) },
+                        general = { QueueReading(queues.general, isStale) },
+                        precheck = { QueueReading(queues.preCheck, isStale, precheck = true) },
+                    )
+                } else {
+                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = if (allGates) {
+                                stringResource(R.string.all_gates)
+                            } else {
+                                stringResource(R.string.gate_range, gateName)
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        QueueReadings(queues, labelStyle, isStale, showPrecheck = true)
+                    }
+                }
+            }
         }
-        QueueReading(queue, isStale)
+    }
+}
+
+@Composable
+private fun GateTableRow(
+    gate: @Composable () -> Unit,
+    general: @Composable () -> Unit,
+    precheck: @Composable () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f)) { gate() }
+        Box(Modifier.weight(1.25f)) { general() }
+        Box(Modifier.weight(1.1f)) { precheck() }
+    }
+}
+
+@Composable
+private fun QueueReadings(
+    queues: Queues,
+    labelStyle: TextStyle,
+    isStale: Boolean,
+    showPrecheck: Boolean,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val useColumns = showPrecheck && maxWidth / LocalDensity.current.fontScale >= 160.dp
+        Column(verticalArrangement = Arrangement.spacedBy(if (useColumns) 4.dp else 8.dp)) {
+            if (useColumns) {
+                val columns = Arrangement.spacedBy(16.dp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = columns) {
+                    QueueLabel(labelStyle, modifier = Modifier.weight(1f))
+                    QueueLabel(labelStyle, precheck = true, modifier = Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = columns) {
+                    QueueReading(queues.general, isStale, modifier = Modifier.weight(1f))
+                    QueueReading(queues.preCheck, isStale, precheck = true, modifier = Modifier.weight(1f))
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    QueueLabel(labelStyle)
+                    QueueReading(queues.general, isStale)
+                }
+                if (showPrecheck) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        QueueLabel(labelStyle, precheck = true)
+                        QueueReading(queues.preCheck, isStale, precheck = true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QueueLabel(
+    labelStyle: TextStyle,
+    precheck: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    if (precheck) {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = stringResource(R.string.pre_short), style = labelStyle)
+            PrecheckBadge(color = labelStyle.color, contentDescription = stringResource(R.string.precheck))
+        }
+    } else {
+        Text(
+            text = stringResource(R.string.general_line).uppercase(),
+            modifier = modifier,
+            style = labelStyle,
+        )
     }
 }
 
@@ -570,68 +491,35 @@ private fun Modifier.badgeLayout(offsetX: Int = 0, offsetY: Int = 0) =
         }
     }
 
-private fun ConstraintLayoutBaseScope.createEndBarrier(
-    elements: List<ConstrainedLayoutReference>,
-    margin: Dp = 0.dp,
-) = createEndBarrier(*elements.toTypedArray(), margin = margin)
-
 @Composable
 private fun QueueReading(
     queue: Queue?,
     isStale: Boolean,
+    precheck: Boolean = false,
     modifier: Modifier = Modifier,
-    alpha: Float = 1f,
 ) {
     val unavailable = queue == null || queue.status.equals("No Data Available", ignoreCase = true)
     if (!unavailable && queue?.queueOpen == true) {
         Time(targetTime = queue.timeInMinutes, isStale = isStale, modifier = modifier)
         return
     }
+    val status = stringResource(
+        when {
+            unavailable && precheck -> R.string.wait_time_no_data
+            unavailable -> R.string.wait_time_unavailable
+            else -> R.string.closed
+        },
+    )
+    val description = if (precheck) stringResource(R.string.precheck_status, status) else status
     Text(
-        text = stringResource(if (unavailable) R.string.wait_time_unavailable else R.string.closed),
-        modifier = modifier.alpha(alpha),
+        text = status,
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
         style = MaterialTheme.typography.bodySmall.copy(
             fontStyle = FontStyle.Italic,
             fontWeight = FontWeight.SemiBold,
         ),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
     )
-}
-
-@Composable
-private fun GeneralQueueCell(
-    queues: Queues,
-    isStale: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    QueueReading(
-        queue = queues.general,
-        isStale = isStale,
-        modifier = modifier,
-        alpha = if (queues.bothClosed) CLOSED_ALPHA else 1f,
-    )
-}
-
-@Composable
-private fun PrecheckQueueCell(
-    queues: Queues,
-    isStale: Boolean,
-    showEmpty: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    when {
-        queues.preCheck?.queueOpen == true -> {
-            QueueReading(queues.preCheck, isStale, modifier)
-        }
-
-        showEmpty -> {
-            Time(
-                targetTime = -1,
-                modifier = modifier,
-            )
-        }
-    }
 }
 
 @Composable
@@ -645,9 +533,8 @@ private fun Time(
         modifier,
         label = "time crossfade",
     ) { time ->
-        Row(
-            modifier = Modifier.alpha(if (time < 0) 0f else 1f),
-            verticalAlignment = Alignment.Bottom,
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             val color = if (isStale) {
                 MaterialTheme.colorScheme.onSurfaceVariant
@@ -663,13 +550,12 @@ private fun Time(
                 ),
                 maxLines = 1,
             )
-            Spacer(Modifier.width(6.dp))
             Text(
                 when (time) {
                     1 -> stringResource(R.string.min)
                     else -> stringResource(R.string.mins)
                 },
-                color = color,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.alignByBaseline(),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Medium,
@@ -684,25 +570,17 @@ private fun waitTimeColor(
     time: Int,
 ): Color {
     val isDarkTheme = isAppInDarkTheme()
-    return when {
-        time < 10 -> if (isDarkTheme) {
-            Color(129, 199, 132, 255)
-        } else {
-            Color(56, 142, 60, 255)
-        }
-
-        time < 25 -> if (isDarkTheme) {
-            Color(255, 241, 118, 255)
-        } else {
-            Color(229, 177, 47, 255)
-        }
-
-        else -> if (isDarkTheme) {
-            Color(229, 115, 115, 255)
-        } else {
-            Color(211, 47, 47, 255)
-        }
+    val scheme = MaterialTheme.colorScheme
+    val accent = when {
+        time < 10 -> if (isDarkTheme) Color(0xFF81C784) else Color(0xFF1B6928)
+        time < 25 -> if (isDarkTheme) Color(0xFFFFF176) else Color(0xFF805900)
+        else -> if (isDarkTheme) Color(0xFFE57373) else Color(0xFFB3261E)
     }
+
+    val foreground = accent.luminance()
+    val background = scheme.surfaceColorAtElevation(6.dp).luminance()
+    val contrast = (maxOf(foreground, background) + 0.05f) / (minOf(foreground, background) + 0.05f)
+    return if (contrast >= 4.5f) accent else scheme.onSurface
 }
 
 private fun gateLabel(terminal: Terminal, gate: String): String {

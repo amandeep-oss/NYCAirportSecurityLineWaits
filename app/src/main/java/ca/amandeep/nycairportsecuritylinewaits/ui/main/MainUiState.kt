@@ -24,6 +24,4 @@ data class Queues(val general: Queue?, val preCheck: Queue?) {
         general = queues.find { it.queueType == QueueType.Reg },
         preCheck = queues.find { it.queueType == QueueType.TSAPre },
     )
-
-    val bothClosed = general?.queueOpen != true && preCheck?.queueOpen != true
 }
