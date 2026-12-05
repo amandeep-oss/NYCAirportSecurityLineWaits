@@ -228,6 +228,13 @@ dependencies {
 
 licensee {
     allow("Apache-2.0")
+    allowDependency(
+        "androidx.datastore",
+        "datastore-preferences-external-protobuf",
+        versionFor("version.androidx.datastore")
+    ) {
+        because("DataStore's bundled protobuf dependency declares BSD-3-Clause")
+    }
     allowUrl("https://developer.android.com/studio/terms.html") {
         because("Android Software Development Kit License Agreement")
     }
