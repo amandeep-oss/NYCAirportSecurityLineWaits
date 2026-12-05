@@ -19,6 +19,7 @@
     <string name="gates">Gates</string>
     <string name="all">All</string>
     <string name="closed">Closed</string>
+    <string name="wait_time_unavailable">Unavailable</string>
     <string name="min">min</string>
     <string name="mins">mins</string>
     <string name="load_error_title">Couldn\'t load wait times</string>

@@ -88,7 +88,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     .sortedBy { it.first }
                     .toImmutableList()
             }.toList()
-            .sortedBy { it.first }
+            .sortedWith(compareBy({ it.first.identifier.toIntOrNull() ?: Int.MAX_VALUE }, { it.first.identifier }))
             .toImmutableList()
 
         d { "Got ${queuesByTerminal.size} UI terminals" }

@@ -217,7 +217,10 @@ private fun LoadedAirportCard(
 
                                 Terminal.LGA_A -> m.squareTerminalHeader(TERMINAL_BLUE, whiteBorder)
 
-                                Terminal.SWF_MAIN -> m
+                                else -> m.squareTerminalHeader(
+                                    MaterialTheme.colorScheme.primary,
+                                    whiteBorder,
+                                )
                             }
                         }.badgeLayout(
                             offsetX = if (terminal == Terminal.EWR_B) 3.dp.value.toInt() else 0,
@@ -241,7 +244,7 @@ private fun LoadedAirportCard(
             Text(
                 text = when (terminal) {
                     Terminal.SWF_MAIN -> stringResource(R.string.main_terminal)
-                    else -> stringResource(R.string.terminal) + terminal.identifier
+                    else -> (stringResource(R.string.terminal) + terminal.identifier).trimEnd()
                 },
                 modifier = Modifier.alignByBaseline(),
                 style = titleStyle,
@@ -436,7 +439,7 @@ private fun GeneralLabel(
 @Composable
 private fun QueueSummary(
     label: String,
-    queue: Queue,
+    queue: Queue?,
     labelStyle: TextStyle,
     isStale: Boolean,
     modifier: Modifier = Modifier,
@@ -458,17 +461,7 @@ private fun QueueSummary(
                 )
             }
         }
-        if (queue.queueOpen) {
-            Time(
-                targetTime = queue.timeInMinutes,
-                isStale = isStale,
-            )
-        } else {
-            ClosedLabel(
-                alpha = 1f,
-                modifier = Modifier,
-            )
-        }
+        QueueReading(queue, isStale)
     }
 }
 
@@ -594,12 +587,19 @@ private fun ConstraintLayoutBaseScope.createEndBarrier(
 ) = createEndBarrier(*elements.toTypedArray(), margin = margin)
 
 @Composable
-private fun ClosedLabel(
+private fun QueueReading(
+    queue: Queue?,
+    isStale: Boolean,
     modifier: Modifier = Modifier,
     alpha: Float = 1f,
 ) {
+    val unavailable = queue == null || queue.status.equals("No Data Available", ignoreCase = true)
+    if (!unavailable && queue?.queueOpen == true) {
+        Time(targetTime = queue.timeInMinutes, isStale = isStale, modifier = modifier)
+        return
+    }
     Text(
-        text = stringResource(R.string.closed),
+        text = stringResource(if (unavailable) R.string.wait_time_unavailable else R.string.closed),
         modifier = modifier.alpha(alpha),
         style = MaterialTheme.typography.bodySmall.copy(
             fontStyle = FontStyle.Italic,
@@ -616,18 +616,12 @@ private fun GeneralQueueCell(
     isStale: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    if (queues.general.queueOpen) {
-        Time(
-            targetTime = queues.general.timeInMinutes,
-            isStale = isStale,
-            modifier = modifier,
-        )
-    } else {
-        ClosedLabel(
-            modifier = modifier,
-            alpha = if (queues.bothClosed) CLOSED_ALPHA else 1f,
-        )
-    }
+    QueueReading(
+        queue = queues.general,
+        isStale = isStale,
+        modifier = modifier,
+        alpha = if (queues.bothClosed) CLOSED_ALPHA else 1f,
+    )
 }
 
 @Composable
@@ -639,11 +633,7 @@ private fun PrecheckQueueCell(
 ) {
     when {
         queues.preCheck?.queueOpen == true -> {
-            Time(
-                targetTime = queues.preCheck.timeInMinutes,
-                isStale = isStale,
-                modifier = modifier,
-            )
+            QueueReading(queues.preCheck, isStale, modifier)
         }
 
         showEmpty -> {

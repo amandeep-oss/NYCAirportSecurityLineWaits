@@ -19,11 +19,11 @@ data class Airport(
         persistentListOf(),
 )
 
-data class Queues(val general: Queue, val preCheck: Queue?) {
+data class Queues(val general: Queue?, val preCheck: Queue?) {
     constructor(queues: List<Queue>) : this(
-        general = queues.find { it.queueType == QueueType.Reg }!!,
+        general = queues.find { it.queueType == QueueType.Reg },
         preCheck = queues.find { it.queueType == QueueType.TSAPre },
     )
 
-    val bothClosed = !general.queueOpen && preCheck?.queueOpen != true
+    val bothClosed = general?.queueOpen != true && preCheck?.queueOpen != true
 }
