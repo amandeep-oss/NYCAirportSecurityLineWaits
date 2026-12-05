@@ -395,21 +395,13 @@ fun NavGraphBuilder.slideAnimatedComposable(
 }
 
 private const val REMOVE_SWF = true
+internal val selectableAirports = AirportCode.entries.filterNot { REMOVE_SWF && it == AirportCode.SWF }
 
 @Composable
 fun Selection(
     navigateTo: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val airports = remember {
-        AirportCode.entries.let { entries ->
-            if (REMOVE_SWF) {
-                entries - AirportCode.SWF
-            } else {
-                entries
-            }
-        }
-    }
     val colorScheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier
@@ -431,7 +423,7 @@ fun Selection(
                 color = colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(6.dp))
-            airports.forEach { airport ->
+            selectableAirports.forEach { airport ->
                 AirportSelectionCard(
                     airport = airport,
                     onClick = { navigateTo(airport.shortCode) },

@@ -1,19 +1,22 @@
 package ca.amandeep.nycairportsecuritylinewaits.data
 
 import ca.amandeep.nycairportsecuritylinewaits.data.model.Queue
-import ca.amandeep.nycairportsecuritylinewaits.util.tickFlow
 import com.github.ajalt.timberkt.Timber.d
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 
 class AirportRepository(
@@ -21,39 +24,49 @@ class AirportRepository(
     private val networkUpdateInterval: Duration,
     private val networkCacheTTL: Duration,
 ) {
-    private var refreshAirportFlow = MutableSharedFlow<AirportCode>()
-    private val airportsCache = mutableMapOf<AirportCode, Result>()
+    private val refreshAirportFlow = MutableSharedFlow<AirportCode>()
+    private val airportsCache = ConcurrentHashMap<AirportCode, Result>()
+    private val fetchLocks = AirportCode.entries.associateWith { Mutex() }
 
-    fun getWaitTimes(airportCode: AirportCode, waitUntilDue: Boolean = false): Flow<Result> =
+    fun getWaitTimes(airportCode: AirportCode): Flow<Result> =
         merge(
-            tickFlow(networkUpdateInterval)
-                .onStart { if (waitUntilDue) delay(timeUntilNextUpdate(airportCode)) }
-                .onEach { d { "tick for $airportCode" } },
-            refreshRequests(airportCode).onEach { d { "refresh $it" } }.map {},
-        ).map {
-            airportRemoteDataSource
-                .getWaitTimes(airportCode.shortCode)
-                .also { queues ->
-                    if (queues.isEmpty()) {
-                        throw IOException("No wait times returned for ${airportCode.shortCode}")
-                    }
-                }.let {
-                    Result(Result.Metadata(System.currentTimeMillis()), it).also {
-                        d { "new wallTime: ${it.metadata.lastUpdated}" }
-                    }
-                }.also {
-                    airportsCache[airportCode] = it
+            flow {
+                while (true) {
+                    delay(timeUntilNextUpdate(airportCode))
+                    emit(fetch(airportCode, force = false))
                 }
-        }.catch { cause ->
-            // Retries replay this cache; keep the error visible until a request succeeds.
-            airportsCache[airportCode]?.let { cached ->
-                airportsCache[airportCode] = cached.copy(
-                    metadata = cached.metadata.copy(hasError = true),
-                )
-            }
-            throw cause
-        }.onStart {
+            },
+            refreshRequests(airportCode).map { fetch(airportCode, force = true) },
+        ).onStart {
             recentWaitTimes(airportCode)?.let { emit(it) }
+        }.distinctUntilChanged()
+
+    suspend fun prefetch(airportCode: AirportCode) {
+        fetch(airportCode, force = false)
+    }
+
+    private suspend fun fetch(airportCode: AirportCode, force: Boolean): Result =
+        fetchLocks.getValue(airportCode).withLock {
+            // Recheck after acquiring the lock. Startup prefetch may have just filled the cache.
+            val cached = airportsCache[airportCode]
+            if (!force && cached != null && timeUntilNextUpdate(cached) > 0L) return@withLock cached
+
+            try {
+                d { "Fetching wait times for $airportCode" }
+                val queues = airportRemoteDataSource.getWaitTimes(airportCode.shortCode)
+                if (queues.isEmpty()) throw IOException("No wait times returned for ${airportCode.shortCode}")
+                Result(Result.Metadata(System.currentTimeMillis()), queues).also {
+                    airportsCache[airportCode] = it
+                    d { "Cached wait times for $airportCode" }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (cached != null) {
+                    airportsCache[airportCode] = cached.copy(metadata = cached.metadata.copy(hasError = true))
+                }
+                throw error
+            }
         }
 
     internal fun recentWaitTimes(airportCode: AirportCode): Result? =
@@ -61,10 +74,13 @@ class AirportRepository(
             System.currentTimeMillis() - it.metadata.lastUpdated < networkCacheTTL.inWholeMilliseconds
         }
 
-    private fun timeUntilNextUpdate(airportCode: AirportCode): Long {
-        val lastUpdated = airportsCache[airportCode]?.metadata?.lastUpdated ?: return 0L
-        val interval = networkUpdateInterval.inWholeMilliseconds
-        return (lastUpdated + interval - System.currentTimeMillis()).coerceIn(0L, interval)
+    private fun timeUntilNextUpdate(airportCode: AirportCode): Long =
+        airportsCache[airportCode]?.let(::timeUntilNextUpdate) ?: 0L
+
+    private fun timeUntilNextUpdate(cached: Result): Long {
+        if (cached.metadata.hasError) return 0L
+        val interval = minOf(networkUpdateInterval, networkCacheTTL).inWholeMilliseconds
+        return (cached.metadata.lastUpdated + interval - System.currentTimeMillis()).coerceIn(0L, interval)
     }
 
     private fun refreshRequests(airportCode: AirportCode) = refreshAirportFlow.filter { it == airportCode }

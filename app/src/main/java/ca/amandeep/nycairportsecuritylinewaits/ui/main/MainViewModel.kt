@@ -2,6 +2,7 @@ package ca.amandeep.nycairportsecuritylinewaits.ui.main
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportApiService
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportCode
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportRemoteDataSource
@@ -10,18 +11,20 @@ import ca.amandeep.nycairportsecuritylinewaits.util.ConnectionState
 import ca.amandeep.nycairportsecuritylinewaits.util.observeConnectivity
 import com.github.ajalt.timberkt.d
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
-import kotlinx.coroutines.flow.withIndex
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -39,12 +42,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         networkCacheTTL = 5.minutes,
     )
 
+    init {
+        viewModelScope.launch {
+            connectivity.first { it == ConnectionState.Available }
+            selectableAirports.forEach { airportCode ->
+                launch {
+                    try {
+                        airportRepository.prefetch(airportCode)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        d { "Startup prefetch failed for $airportCode: $error" }
+                    }
+                }
+            }
+        }
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getWaitTimes(airportCode: AirportCode): Flow<MainUiState> =
-        connectivity.withIndex().flatMapLatest { (index, state) ->
+        connectivity.flatMapLatest { state ->
             when (state) {
                 ConnectionState.Available -> {
-                    observeOnlineWaitTimes(airportCode, waitUntilDue = index > 0)
+                    observeOnlineWaitTimes(airportCode)
                 }
 
                 ConnectionState.Unavailable -> {
@@ -54,15 +74,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-    private fun observeOnlineWaitTimes(airportCode: AirportCode, waitUntilDue: Boolean): Flow<MainUiState> = flow {
-        var waitBeforeFirstFetch = waitUntilDue
+    private fun observeOnlineWaitTimes(airportCode: AirportCode): Flow<MainUiState> = flow {
         var retryIndex = 0
         emitAll(
-            flow {
-                val waitBeforeFetch = waitBeforeFirstFetch
-                waitBeforeFirstFetch = false
-                emitAll(airportRepository.getWaitTimes(airportCode, waitUntilDue = waitBeforeFetch))
-            }.map { result ->
+            airportRepository.getWaitTimes(airportCode).map { result ->
                 // A replay after an error still carries the error flag.
                 if (!result.metadata.hasError) retryIndex = 0
                 result.toUiState(airportCode)
