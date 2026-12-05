@@ -126,11 +126,8 @@ private fun MarketingAirportPreview(
                                     timePrecheck = 10,
                                 ),
                             ),
-                            Terminal.JFK_7 to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 2,
-                                    timePrecheck = 8,
-                                ),
+                            Terminal.JFK_6 to persistentListOf(
+                                "All gates" to Queues(general = null, preCheck = null),
                             ),
                             Terminal.JFK_8 to persistentListOf(
                                 "All gates" to fakeQueues(
@@ -141,12 +138,6 @@ private fun MarketingAirportPreview(
                         )
 
                         AirportCode.LGA -> persistentListOf(
-                            Terminal.LGA_A to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 9,
-                                    timePrecheck = 6,
-                                ),
-                            ),
                             Terminal.LGA_B to persistentListOf(
                                 "All gates" to fakeQueues(
                                     timeReg = 15,

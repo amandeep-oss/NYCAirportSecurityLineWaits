@@ -36,15 +36,13 @@ data class Terminal(val airportCode: AirportCode, val identifier: String) {
         val EWR_B = Terminal(AirportCode.EWR, "B")
         val EWR_C = Terminal(AirportCode.EWR, "C")
         val JFK_1 = Terminal(AirportCode.JFK, "1")
-        val JFK_2 = Terminal(AirportCode.JFK, "2")
         val JFK_4 = Terminal(AirportCode.JFK, "4")
         val JFK_5 = Terminal(AirportCode.JFK, "5")
-        val JFK_7 = Terminal(AirportCode.JFK, "7")
+        val JFK_6 = Terminal(AirportCode.JFK, "6")
         val JFK_8 = Terminal(AirportCode.JFK, "8")
         val LGA_A = Terminal(AirportCode.LGA, "A")
         val LGA_B = Terminal(AirportCode.LGA, "B")
         val LGA_C = Terminal(AirportCode.LGA, "C")
-        val LGA_D = Terminal(AirportCode.LGA, "D")
         val SWF_MAIN = Terminal(AirportCode.SWF, "Main")
     }
 }

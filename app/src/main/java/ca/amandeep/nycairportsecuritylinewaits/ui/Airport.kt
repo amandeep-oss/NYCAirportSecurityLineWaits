@@ -93,7 +93,6 @@ private val TERMINAL_RED = Color(200, 60, 43)
 private val TERMINAL_BLUE = Color(18, 50, 154)
 private val TERMINAL_GREEN = Color(79, 174, 79)
 private val TERMINAL_YELLOW = Color(248, 207, 70)
-private val TERMINAL_MUSTARD = Color(243, 167, 59)
 
 private data class GatesId(val i: Int = -1)
 
@@ -144,6 +143,7 @@ fun AirportScreen(
 }
 
 private const val SHOW_TERMINAL_ICONS = false
+private val newarkGateRange = Regex("""B?(\d+)\s*[-–]\s*B?(\d+)""", RegexOption.IGNORE_CASE)
 
 @Composable
 private fun LoadedAirportCard(
@@ -193,7 +193,7 @@ private fun LoadedAirportCard(
                                     whiteBorder,
                                 )
 
-                                Terminal.JFK_1, Terminal.JFK_2, Terminal.LGA_B -> m.squareTerminalHeader(
+                                Terminal.JFK_1, Terminal.LGA_B -> m.squareTerminalHeader(
                                     TERMINAL_GREEN,
                                     whiteBorder,
                                 )
@@ -202,11 +202,6 @@ private fun LoadedAirportCard(
 
                                 Terminal.JFK_5 -> m.squareTerminalHeader(
                                     TERMINAL_YELLOW,
-                                    Color.Black,
-                                )
-
-                                Terminal.JFK_7, Terminal.LGA_D -> m.squareTerminalHeader(
-                                    TERMINAL_MUSTARD,
                                     Color.Black,
                                 )
 
@@ -230,10 +225,7 @@ private fun LoadedAirportCard(
                         else -> 25.sp
                     },
                     color = when (terminal) {
-                        Terminal.JFK_5,
-                        Terminal.JFK_7,
-                        Terminal.LGA_D,
-                        -> Color.Black
+                        Terminal.JFK_5 -> Color.Black
 
                         else -> if (isDarkTheme) LocalContentColor.current else Color.White
                     },
@@ -378,10 +370,7 @@ private fun LoadedAirportCard(
                         if (gate.equals("All gates", ignoreCase = true)) {
                             stringResource(R.string.all)
                         } else {
-                            gate
-                                .replace(" - ", "-")
-                                .replace(" - ", "-")
-                                .replace("-", " - ")
+                            gateLabel(terminal, gate)
                         },
                         Modifier
                             .layoutId(GatesId(i))
@@ -716,19 +705,26 @@ private fun waitTimeColor(
     }
 }
 
+private fun gateLabel(terminal: Terminal, gate: String): String {
+    if (terminal == Terminal.EWR_B) {
+        newarkGateRange.matchEntire(gate.trim())?.let { range ->
+            val (first, last) = range.destructured
+            return "B$first–B$last"
+        }
+    }
+    return gate.replace(" - ", "-").replace("-", " - ")
+}
+
 private fun terminalSubtitleRes(
     terminal: Terminal,
 ): Int? = when (terminal) {
     Terminal.LGA_A -> R.string.terminal_subtitle_lga_a
-    Terminal.LGA_B -> R.string.terminal_subtitle_lga_b
     Terminal.LGA_C -> R.string.terminal_subtitle_lga_c
-    Terminal.EWR_A -> R.string.terminal_subtitle_ewr_a
-    Terminal.EWR_B -> R.string.terminal_subtitle_ewr_b
     Terminal.EWR_C -> R.string.terminal_subtitle_ewr_c
     Terminal.JFK_1 -> R.string.terminal_subtitle_jfk_1
     Terminal.JFK_4 -> R.string.terminal_subtitle_jfk_4
     Terminal.JFK_5 -> R.string.terminal_subtitle_jfk_5
-    Terminal.JFK_7 -> R.string.terminal_subtitle_jfk_7
+    Terminal.JFK_6 -> R.string.terminal_subtitle_jfk_6
     Terminal.JFK_8 -> R.string.terminal_subtitle_jfk_8
     else -> null
 }
@@ -839,32 +835,10 @@ private fun AirportPreview() {
                                     ),
                                 ),
                             ),
-                            Terminal.JFK_7 to persistentListOf(
-                                "All" to Queues(
-                                    general = Queue(
-                                        timeInMinutes = 50,
-                                        gate = "All",
-                                        terminal = "1",
-                                        queueType = QueueType.Reg,
-                                        queueOpen = true,
-                                        updateTime = Date(),
-                                        isWaitTimeAvailable = false,
-                                        status = "Open",
-                                    ),
-                                    preCheck = Queue(
-                                        timeInMinutes = 2,
-                                        gate = "All",
-                                        terminal = "1",
-                                        queueType = QueueType.TSAPre,
-                                        queueOpen = true,
-                                        updateTime = Date(),
-                                        isWaitTimeAvailable = false,
-                                        status = "Open",
-                                    ),
-                                ),
+                            Terminal.JFK_6 to persistentListOf(
+                                "All" to Queues(general = null, preCheck = null),
                             ),
                             Terminal.LGA_C to persistentListOf(),
-                            Terminal.LGA_D to persistentListOf(),
                         ),
                     ),
                 ),
