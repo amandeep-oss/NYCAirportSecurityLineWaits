@@ -10,7 +10,10 @@ import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -64,6 +67,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -100,6 +104,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val SELECTION_ROUTE = "selection"
 private const val ABOUT_ROUTE = "about"
+private const val PAGE_TRANSITION_MILLIS = 400
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Composable
@@ -109,7 +114,6 @@ fun MainScreen(
     shortcutTerminal: String? = null,
     mainViewModel: MainViewModel = viewModel(),
 ) {
-    var titleAirportCode by remember { mutableStateOf<AirportCode?>(null) }
     val context = LocalContext.current
     val connectivityState by remember(context) { context.observeConnectivity() }
         .collectAsStateWithLifecycle(initialValue = context.currentConnectivityState)
@@ -119,15 +123,18 @@ fun MainScreen(
         shortcutAirport?.let { navController.navigate(it.shortCode) }
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val route = backStackEntry?.destination?.route
+    val route = backStackEntry?.destination?.route ?: SELECTION_ROUTE
+    val titleAirportCode = remember(route) {
+        AirportCode.entries.firstOrNull { it.shortCode == route }
+    }
     val isAbout = route == ABOUT_ROUTE
     val colorScheme = MaterialTheme.colorScheme
-    val isDarkTheme = isAppInDarkTheme()
-    val backgroundColor = if (titleAirportCode == null || isAbout) {
-        colorScheme.surface
-    } else {
-        if (isDarkTheme) colorScheme.surface else colorScheme.surfaceVariant
-    }
+    val airportBackground = if (isAppInDarkTheme()) colorScheme.surface else colorScheme.surfaceVariant
+    val backgroundColor by animateColorAsState(
+        targetValue = if (titleAirportCode == null) colorScheme.surface else airportBackground,
+        animationSpec = tween(durationMillis = PAGE_TRANSITION_MILLIS),
+        label = "page background",
+    )
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -148,15 +155,12 @@ fun MainScreen(
                 .fillMaxSize()
                 .background(backgroundColor),
         ) {
-            if (titleAirportCode == null && !isAbout && connectivityState == ConnectionState.Available) {
-                AirportDecoration(reserveNavigationInset = true)
+            // The picker and airport details share one stationary decoration behind the sliding pages.
+            if (!isAbout && connectivityState == ConnectionState.Available) {
+                AirportDecoration()
             }
             NavHost(navController = navController, startDestination = SELECTION_ROUTE) {
                 slideAnimatedComposable(SELECTION_ROUTE) {
-                    // Clear the title when we navigate to the main selection screen
-                    LaunchedEffect(Unit) {
-                        titleAirportCode = null
-                    }
                     Box(Modifier.padding(innerPadding)) {
                         Selection(navigateTo = navController::navigate)
                     }
@@ -173,9 +177,7 @@ fun MainScreen(
                         val uiStateFlow = remember(mainViewModel, airportCode) {
                             mainViewModel.getWaitTimes(airportCode)
                         }
-                        // Set the title to the airport when we navigate to the details screen
                         LaunchedEffect(Unit) {
-                            titleAirportCode = airportCode
                             pendingTerminal = null
                         }
 
@@ -202,9 +204,15 @@ fun MainScreen(
                             onRefresh = forceRefresh,
                         )
 
+                        val errorBackground = if (uiState is MainUiState.Error || (uiState is MainUiState.Valid && uiState.hasError)) {
+                            Modifier.background(airportBackground)
+                        } else {
+                            Modifier
+                        }
                         Box(
                             Modifier
                                 .padding(innerPadding)
+                                .then(errorBackground)
                                 .pullRefresh(ptrState),
                         ) {
                             MainScreenContent(
@@ -257,11 +265,6 @@ private fun MainScreenContent(
     forceUpdate: () -> Unit,
 ) {
     Box(modifier.fillMaxSize()) {
-        if (uiState is MainUiState.Valid && !uiState.hasError &&
-            connectivityState == ConnectionState.Available
-        ) {
-            AirportDecoration()
-        }
         if (uiState == MainUiState.Error ||
             (connectivityState == ConnectionState.Unavailable && uiState == MainUiState.Loading)
         ) {
@@ -291,16 +294,11 @@ private fun MainScreenContent(
 }
 
 @Composable
-private fun BoxScope.AirportDecoration(reserveNavigationInset: Boolean = false) {
-    val navigationInset = if (reserveNavigationInset) {
-        Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-    } else {
-        Modifier
-    }
+private fun BoxScope.AirportDecoration() {
     Icon(
         modifier = Modifier
             .align(Alignment.BottomCenter)
-            .then(navigationInset)
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
             .padding(bottom = 12.dp)
             .size(130.dp)
             .alpha(0.15f),
@@ -324,7 +322,12 @@ private fun LoadingScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+private data class TopBarContent(
+    val airport: AirportCode?,
+    val isAbout: Boolean,
+    val hasOverflow: Boolean,
+)
+
 @Composable
 fun TitleAndBackBar(
     titleAirportCode: AirportCode?,
@@ -332,68 +335,84 @@ fun TitleAndBackBar(
     modifier: Modifier = Modifier,
     isAbout: Boolean = false,
     onOpenAbout: (() -> Unit)? = null,
-) = TopAppBar(
-    modifier = modifier,
-    title = {
-        if (isAbout) {
-            Text(stringResource(R.string.about))
-        } else {
-            Crossfade(
-                targetState = titleAirportCode,
-                label = "title crossfade",
-            ) { title ->
-                if (title == null) {
-                    Text(stringResource(R.string.app_name))
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(title.shortCode)
-                        Text(title.fullName, style = MaterialTheme.typography.bodySmall)
-                    }
+) {
+    val target = TopBarContent(titleAirportCode, isAbout, hasOverflow = onOpenAbout != null)
+    var displayed by remember { mutableStateOf(target) }
+    val opacity = remember { Animatable(1f) }
+
+    // Swap the toolbar content at zero opacity so only one title is ever drawn.
+    LaunchedEffect(target) {
+        if (displayed != target) {
+            opacity.animateTo(0f, tween(durationMillis = 90, easing = FastOutLinearInEasing))
+            displayed = target
+        }
+        opacity.animateTo(1f, tween(durationMillis = 160, easing = LinearOutSlowInEasing))
+    }
+
+    val contentOpacity = Modifier.graphicsLayer { alpha = opacity.value }
+    val airport = displayed.airport
+    TopAppBar(
+        modifier = modifier,
+        title = {
+            when {
+                displayed.isAbout -> Text(stringResource(R.string.about), modifier = contentOpacity)
+                airport == null -> Text(stringResource(R.string.app_name), modifier = contentOpacity)
+                else -> Column(
+                    modifier = contentOpacity,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(airport.shortCode)
+                    Text(airport.fullName, style = MaterialTheme.typography.bodySmall)
                 }
             }
-        }
-    },
-    navigationIcon = {
-        Box(modifier = Modifier.animateContentSize()) {
-            if (titleAirportCode != null || isAbout) {
-                IconButton(onClick = { navController.popBackStack() }) {
+        },
+        navigationIcon = {
+            if (airport != null || displayed.isAbout) {
+                IconButton(
+                    modifier = contentOpacity,
+                    onClick = {
+                        if (displayed == target) navController.popBackStack()
+                    },
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.back),
                     )
                 }
             }
-        }
-    },
-    actions = {
-        if (onOpenAbout != null) {
-            Box {
-                var expanded by remember { mutableStateOf(false) }
-                IconButton(onClick = { expanded = true }) {
-                    Icon(
-                        imageVector = Icons.Filled.MoreVert,
-                        contentDescription = stringResource(R.string.more_options),
-                    )
-                }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.about)) },
-                        onClick = {
-                            expanded = false
-                            onOpenAbout()
-                        },
-                    )
+        },
+        actions = {
+            if (displayed.hasOverflow) {
+                Box(modifier = contentOpacity) {
+                    var expanded by remember { mutableStateOf(false) }
+                    IconButton(onClick = {
+                        if (displayed == target) expanded = true
+                    }) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = stringResource(R.string.more_options),
+                        )
+                    }
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.about)) },
+                            onClick = {
+                                expanded = false
+                                onOpenAbout?.invoke()
+                            },
+                        )
+                    }
                 }
             }
-        }
-    },
-)
+        },
+    )
+}
 
 fun NavGraphBuilder.slideAnimatedComposable(
     route: String,
     content: @Composable AnimatedVisibilityScope.(NavBackStackEntry) -> Unit,
 ) {
-    val animationSpec = tween<IntOffset>(400)
+    val animationSpec = tween<IntOffset>(PAGE_TRANSITION_MILLIS)
     composable(
         route,
         enterTransition = {
