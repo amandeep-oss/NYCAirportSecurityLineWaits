@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="ewr"
+        android:icon="@drawable/shortcut_ewr"
+        android:shortcutShortLabel="@string/shortcut_ewr_short"
+        android:shortcutLongLabel="@string/shortcut_ewr_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="ca.amandeep.nycairportsecuritylinewaits.MainActivity"
+            android:targetPackage="ca.amandeep.nycairportsecuritylinewaits">
+            <extra android:name="airport" android:value="EWR" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="lga"
+        android:icon="@drawable/shortcut_lga"
+        android:shortcutShortLabel="@string/shortcut_lga_short"
+        android:shortcutLongLabel="@string/shortcut_lga_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="ca.amandeep.nycairportsecuritylinewaits.MainActivity"
+            android:targetPackage="ca.amandeep.nycairportsecuritylinewaits">
+            <extra android:name="airport" android:value="LGA" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="jfk"
+        android:icon="@drawable/shortcut_jfk"
+        android:shortcutShortLabel="@string/shortcut_jfk_short"
+        android:shortcutLongLabel="@string/shortcut_jfk_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="ca.amandeep.nycairportsecuritylinewaits.MainActivity"
+            android:targetPackage="ca.amandeep.nycairportsecuritylinewaits">
+            <extra android:name="airport" android:value="JFK" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -40,4 +40,10 @@
     <string name="privacy_policy">Privacy Policy</string>
     <string name="privacy_policy_open_error">Couldn\'t open the privacy policy. Make sure a web browser is installed.</string>
     <string name="privacy_policy_url" translatable="false">https://public-content-hosting.amandeep.ca/apps/nyc-airports-security-lines/privacy</string>
+    <string name="shortcut_ewr_short">Newark</string>
+    <string name="shortcut_ewr_long">Newark (EWR)</string>
+    <string name="shortcut_lga_short">LaGuardia</string>
+    <string name="shortcut_lga_long">LaGuardia (LGA)</string>
+    <string name="shortcut_jfk_short">Kennedy</string>
+    <string name="shortcut_jfk_long">Kennedy (JFK)</string>
 </resources>

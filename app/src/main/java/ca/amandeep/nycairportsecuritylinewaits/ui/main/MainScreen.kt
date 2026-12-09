@@ -105,6 +105,7 @@ private const val ABOUT_ROUTE = "about"
 @Composable
 fun MainScreen(
     modifier: Modifier = Modifier,
+    shortcutAirport: AirportCode? = null,
     mainViewModel: MainViewModel = viewModel(),
 ) {
     var titleAirportCode by remember { mutableStateOf<AirportCode?>(null) }
@@ -112,6 +113,9 @@ fun MainScreen(
     val connectivityState by remember(context) { context.observeConnectivity() }
         .collectAsStateWithLifecycle(initialValue = context.currentConnectivityState)
     val navController = rememberNavController()
+    LaunchedEffect(shortcutAirport) {
+        shortcutAirport?.let { navController.navigate(it.shortCode) }
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
     val isAbout = route == ABOUT_ROUTE
