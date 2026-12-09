@@ -19,14 +19,16 @@ internal data class WidgetState(
     val closed: Boolean = false,
     val failed: Boolean = false,
 ) {
-    val gateName = gate.takeUnless { it.startsWith("all", ignoreCase = true) }
+    val gateName = gate
+        .takeUnless { it.startsWith("all", ignoreCase = true) }
         ?.let { gateLabel(Terminal(airport, terminal), it) }
 
     fun updated(result: AirportRepository.Result): WidgetState {
         val line = if (preCheck) QueueType.TSAPre else QueueType.Reg
-        val queue = result.queues.firstOrNull {
-            it.terminal(airport).identifier == terminal && it.gate == gate && it.queueType == line
-        }?.takeUnless { it.status.equals("No Data Available", ignoreCase = true) }
+        val queue = result.queues
+            .firstOrNull {
+                it.terminal(airport).identifier == terminal && it.gate == gate && it.queueType == line
+            }?.takeUnless { it.status.equals("No Data Available", ignoreCase = true) }
         return copy(
             checked = result.metadata.lastUpdated,
             minutes = queue?.takeIf { it.queueOpen }?.timeInMinutes,

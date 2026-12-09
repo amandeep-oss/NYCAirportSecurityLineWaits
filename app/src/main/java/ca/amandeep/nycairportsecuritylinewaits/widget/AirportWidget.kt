@@ -43,13 +43,15 @@ internal fun AirportCode.refreshGeneration(): Long = completedAt[this] ?: 0L
 internal fun WidgetState.refreshFeedback(id: Int): WidgetRefreshFeedback =
     manualRefreshes[airport]?.takeIf { it.widgetId == id }?.feedback ?: WidgetRefreshFeedback.Idle
 
-private fun Context.widgetIds() = AppWidgetManager.getInstance(this)
+private fun Context.widgetIds() = AppWidgetManager
+    .getInstance(this)
     .getAppWidgetIds(ComponentName(this, AirportWidget::class.java))
 
 internal fun Context.scheduleWidgets() {
     val scheduler = getSystemService<JobScheduler>() ?: return
     if (scheduler.getPendingJob(JOB_ID) != null) return
-    val job = JobInfo.Builder(JOB_ID, ComponentName(this, WidgetRefreshJob::class.java))
+    val job = JobInfo
+        .Builder(JOB_ID, ComponentName(this, WidgetRefreshJob::class.java))
         .setPeriodic(15.minutes.inWholeMilliseconds)
         .setPersisted(true)
         .build()
@@ -94,7 +96,9 @@ class AirportWidget : AppWidgetProvider() {
         if (intent.getStringExtra(EXTRA_REFRESH_AIRPORT) != airport.shortCode ||
             intent.getLongExtra(EXTRA_REFRESH_GENERATION, 0L) < airport.refreshGeneration() ||
             airport in manualRefreshes
-        ) return
+        ) {
+            return
+        }
 
         val pending = goAsync()
         val app = context.applicationContext

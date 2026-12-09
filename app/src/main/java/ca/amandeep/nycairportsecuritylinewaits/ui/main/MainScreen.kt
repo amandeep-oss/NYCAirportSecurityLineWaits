@@ -322,11 +322,7 @@ private fun LoadingScreen(
     }
 }
 
-private data class TopBarContent(
-    val airport: AirportCode?,
-    val isAbout: Boolean,
-    val hasOverflow: Boolean,
-)
+private data class TopBarContent(val airport: AirportCode?, val isAbout: Boolean, val hasOverflow: Boolean)
 
 @Composable
 fun TitleAndBackBar(
@@ -356,7 +352,9 @@ fun TitleAndBackBar(
         title = {
             when {
                 displayed.isAbout -> Text(stringResource(R.string.about), modifier = contentOpacity)
+
                 airport == null -> Text(stringResource(R.string.app_name), modifier = contentOpacity)
+
                 else -> Column(
                     modifier = contentOpacity,
                     verticalArrangement = Arrangement.spacedBy(2.dp),

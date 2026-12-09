@@ -68,21 +68,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun observeOnlineWaitTimes(airportCode: AirportCode): Flow<MainUiState> = flow {
         var retryIndex = 0
         emitAll(
-            airportRepository.getWaitTimes(airportCode).map { result ->
-                // A replay after an error still carries the error flag.
-                if (!result.metadata.hasError) {
-                    retryIndex = 0
-                    getApplication<Application>().publishWidgets(airportCode, result)
-                }
-                result.toUiState(airportCode)
-            }.retryWhen { cause, _ ->
-                val retryDelay = retryDelays[retryIndex]
-                retryIndex = (retryIndex + 1).coerceAtMost(retryDelays.lastIndex)
-                emit(MainUiState.Error)
-                d { "Retrying $airportCode in $retryDelay after error: $cause" }
-                withTimeoutOrNull(retryDelay) { airportRepository.awaitRefresh(airportCode) }
-                true
-            },
+            airportRepository
+                .getWaitTimes(airportCode)
+                .map { result ->
+                    // A replay after an error still carries the error flag.
+                    if (!result.metadata.hasError) {
+                        retryIndex = 0
+                        getApplication<Application>().publishWidgets(airportCode, result)
+                    }
+                    result.toUiState(airportCode)
+                }.retryWhen { cause, _ ->
+                    val retryDelay = retryDelays[retryIndex]
+                    retryIndex = (retryIndex + 1).coerceAtMost(retryDelays.lastIndex)
+                    emit(MainUiState.Error)
+                    d { "Retrying $airportCode in $retryDelay after error: $cause" }
+                    withTimeoutOrNull(retryDelay) { airportRepository.awaitRefresh(airportCode) }
+                    true
+                },
         )
     }
 

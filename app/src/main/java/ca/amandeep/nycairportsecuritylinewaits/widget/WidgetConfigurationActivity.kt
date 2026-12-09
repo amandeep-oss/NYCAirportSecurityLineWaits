@@ -9,11 +9,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -95,7 +95,9 @@ class WidgetConfigurationActivity : ComponentActivity() {
 internal class ConfigurationViewModel : ViewModel() {
     sealed interface Load {
         data object Loading : Load
+
         data object Error : Load
+
         data class Ready(val airport: AirportCode, val result: AirportRepository.Result) : Load
     }
 
@@ -124,9 +126,9 @@ private fun Configuration(
     width: Int,
     height: Int,
     onCancel: () -> Unit,
+    model: ConfigurationViewModel = viewModel(),
     onSave: (WidgetState) -> Unit,
 ) {
-    val model: ConfigurationViewModel = viewModel()
     var airport by rememberSaveable { mutableStateOf(previous?.airport ?: AirportCode.JFK) }
     var terminalId by rememberSaveable { mutableStateOf(previous?.terminal) }
     var selectedGate by rememberSaveable { mutableStateOf(previous?.gate) }
@@ -137,7 +139,11 @@ private fun Configuration(
     val terminals = result?.queues.orEmpty().groupBy { it.terminal(airport) }
     val options = terminals.keys.sortedWith(compareBy({ it.identifier.toIntOrNull() ?: Int.MAX_VALUE }, { it.identifier }))
     val terminal = options.firstOrNull { it.identifier == terminalId } ?: options.firstOrNull()
-    val gates = terminals[terminal].orEmpty().map { it.gate }.distinct().sorted()
+    val gates = terminals[terminal]
+        .orEmpty()
+        .map { it.gate }
+        .distinct()
+        .sorted()
     val gate = selectedGate?.takeIf { it in gates } ?: gates.firstOrNull()
     val state = if (terminal != null && gate != null && result != null) {
         WidgetState(airport, terminal.identifier, gate, preCheck).updated(result)
@@ -153,7 +159,11 @@ private fun Configuration(
                 Text(stringResource(R.string.widget_configure), style = MaterialTheme.typography.titleLarge)
             }
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (state != null) {
@@ -161,7 +171,8 @@ private fun Configuration(
                     val previewHeight = if (height < 110) 92 else height.coerceIn(172, 200)
                     key(state) {
                         AndroidView(
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
                                 .padding(vertical = 8.dp)
                                 .size(previewWidth.dp, previewHeight.dp),
                             factory = { context ->
@@ -181,11 +192,15 @@ private fun Configuration(
                     }
                 }
                 when (load) {
-                    ConfigurationViewModel.Load.Loading -> CircularProgressIndicator()
+                    ConfigurationViewModel.Load.Loading -> {
+                        CircularProgressIndicator()
+                    }
+
                     ConfigurationViewModel.Load.Error -> {
                         Text(stringResource(R.string.load_error_title))
                         Button(onClick = { model.load(airport) }) { Text(stringResource(R.string.try_again)) }
                     }
+
                     is ConfigurationViewModel.Load.Ready -> {
                         Section(R.string.widget_terminal)
                         for (option in options) {
@@ -241,8 +256,10 @@ private fun Choices(labels: List<String>, selection: String?, onSelect: (Int) ->
                 contentColor = if (selected) colors.onPrimary else colors.onSurface,
             ) {
                 Row(
-                    Modifier.selectable(selected, role = Role.RadioButton) { onSelect(index) }
-                        .heightIn(min = 48.dp).padding(horizontal = 4.dp),
+                    Modifier
+                        .selectable(selected, role = Role.RadioButton) { onSelect(index) }
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

@@ -219,7 +219,6 @@ private fun LoadedAirportCard(
                     },
                     color = when (terminal) {
                         Terminal.JFK_5 -> Color.Black
-
                         else -> if (isDarkTheme) LocalContentColor.current else Color.White
                     },
                     fontWeight = if (terminal == Terminal.EWR_B) FontWeight.SemiBold else FontWeight.Black,
@@ -333,11 +332,11 @@ private fun QueueReadings(
                 val columns = Arrangement.spacedBy(16.dp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = columns) {
                     QueueLabel(labelStyle, modifier = Modifier.weight(1f))
-                    QueueLabel(labelStyle, precheck = true, modifier = Modifier.weight(1f))
+                    QueueLabel(labelStyle, modifier = Modifier.weight(1f), precheck = true)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = columns) {
                     QueueReading(queues.general, isStale, modifier = Modifier.weight(1f))
-                    QueueReading(queues.preCheck, isStale, precheck = true, modifier = Modifier.weight(1f))
+                    QueueReading(queues.preCheck, isStale, modifier = Modifier.weight(1f), precheck = true)
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -358,8 +357,8 @@ private fun QueueReadings(
 @Composable
 private fun QueueLabel(
     labelStyle: TextStyle,
-    precheck: Boolean = false,
     modifier: Modifier = Modifier,
+    precheck: Boolean = false,
 ) {
     if (precheck) {
         Row(
@@ -499,8 +498,8 @@ private fun Modifier.badgeLayout(offsetX: Int = 0, offsetY: Int = 0) =
 private fun QueueReading(
     queue: Queue?,
     isStale: Boolean,
-    precheck: Boolean = false,
     modifier: Modifier = Modifier,
+    precheck: Boolean = false,
 ) {
     val unavailable = queue == null || queue.status.equals("No Data Available", ignoreCase = true)
     if (!unavailable && queue?.queueOpen == true) {

@@ -36,6 +36,7 @@ class AirportRepositoryTest {
         status = "Open",
     )
     private var response: suspend () -> List<Queue> = { listOf(initialQueue) }
+
     private fun repository(updateInterval: Duration = 5.minutes) = AirportRepository(
         airportRemoteDataSource = AirportRemoteDataSource(
             airportApi = object : AirportApiService {

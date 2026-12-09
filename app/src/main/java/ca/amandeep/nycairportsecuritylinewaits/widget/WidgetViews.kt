@@ -43,6 +43,7 @@ internal fun Context.renderWidget(id: Int, state: WidgetState) {
     val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     val openAction = PendingIntent.getActivity(this, id, open, flags)
     val refreshAction = PendingIntent.getBroadcast(this, id, refresh, flags)
+
     fun layout(w: Int, h: Int) = widgetContent(state, w, h, state.refreshFeedback(id)).apply {
         setOnClickPendingIntent(R.id.widget_root, openAction)
         setOnClickPendingIntent(R.id.widget_refresh, refreshAction)
@@ -215,7 +216,16 @@ internal fun Context.widgetContent(
             val gateText = gate?.let { getString(R.string.gate_range, it) }.orEmpty()
             setTextViewText(R.id.widget_gate, gateText)
             if (gate != null) fit(R.id.widget_gate, gateText, 17, titleWidth, textLimit)
-            setViewVisibility(R.id.widget_landmark, if (gate == null && width >= 350 && minutes != null && minutes < 10) View.VISIBLE else View.GONE)
+            setViewVisibility(
+                R.id.widget_landmark,
+                if (gate == null && width >= 350 && minutes != null &&
+                    minutes < 10
+                ) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                },
+            )
         }
     }
 }
