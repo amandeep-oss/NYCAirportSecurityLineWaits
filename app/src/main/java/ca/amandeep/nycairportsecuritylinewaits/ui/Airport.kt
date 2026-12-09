@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -91,6 +92,7 @@ fun AirportScreen(
     uiState: MainUiState.Valid,
     connectivityState: ConnectionState,
     modifier: Modifier = Modifier,
+    initialTerminal: String? = null,
 ) {
     val isStale = uiState.hasError || connectivityState == ConnectionState.Unavailable
     Column(modifier.fillMaxSize()) {
@@ -105,7 +107,9 @@ fun AirportScreen(
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
             )
         }
+        val initialIndex = uiState.airport.terminals.indexOfFirst { it.first.identifier == initialTerminal }
         LazyColumn(
+            state = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex.coerceAtLeast(0)),
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(
@@ -583,7 +587,7 @@ private fun waitTimeColor(
     return if (contrast >= 4.5f) accent else scheme.onSurface
 }
 
-private fun gateLabel(terminal: Terminal, gate: String): String {
+internal fun gateLabel(terminal: Terminal, gate: String): String {
     if (terminal == Terminal.EWR_B) {
         newarkGateRange.matchEntire(gate.trim())?.let { range ->
             val (first, last) = range.destructured
@@ -593,7 +597,7 @@ private fun gateLabel(terminal: Terminal, gate: String): String {
     return gate.replace(" - ", "-").replace("-", " - ")
 }
 
-private fun terminalSubtitleRes(
+internal fun terminalSubtitleRes(
     terminal: Terminal,
 ): Int? = when (terminal) {
     Terminal.LGA_A -> R.string.terminal_subtitle_lga_a

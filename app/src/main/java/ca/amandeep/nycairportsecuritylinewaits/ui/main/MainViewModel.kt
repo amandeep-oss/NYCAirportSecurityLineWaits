@@ -3,16 +3,15 @@ package ca.amandeep.nycairportsecuritylinewaits.ui.main
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import ca.amandeep.nycairportsecuritylinewaits.data.AirportApiService
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportCode
-import ca.amandeep.nycairportsecuritylinewaits.data.AirportRemoteDataSource
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportRepository
+import ca.amandeep.nycairportsecuritylinewaits.data.sharedAirportRepository
 import ca.amandeep.nycairportsecuritylinewaits.util.ConnectionState
 import ca.amandeep.nycairportsecuritylinewaits.util.observeConnectivity
+import ca.amandeep.nycairportsecuritylinewaits.widget.publishWidgets
 import com.github.ajalt.timberkt.d
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,21 +25,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 private val retryDelays = listOf(2.seconds, 5.seconds, 15.seconds, 60.seconds)
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val connectivity = application.observeConnectivity().distinctUntilChanged()
-    private val airportRepository = AirportRepository(
-        airportRemoteDataSource = AirportRemoteDataSource(
-            airportApi = AirportApiService.INSTANCE,
-            ioDispatcher = Dispatchers.IO,
-        ),
-        networkUpdateInterval = 5.minutes,
-        networkCacheTTL = 5.minutes,
-    )
+    private val airportRepository = sharedAirportRepository
 
     init {
         viewModelScope.launch {
@@ -48,7 +39,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             selectableAirports.forEach { airportCode ->
                 launch {
                     try {
-                        airportRepository.prefetch(airportCode)
+                        application.publishWidgets(airportCode, airportRepository.prefetch(airportCode))
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
@@ -79,7 +70,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         emitAll(
             airportRepository.getWaitTimes(airportCode).map { result ->
                 // A replay after an error still carries the error flag.
-                if (!result.metadata.hasError) retryIndex = 0
+                if (!result.metadata.hasError) {
+                    retryIndex = 0
+                    getApplication<Application>().publishWidgets(airportCode, result)
+                }
                 result.toUiState(airportCode)
             }.retryWhen { cause, _ ->
                 val retryDelay = retryDelays[retryIndex]

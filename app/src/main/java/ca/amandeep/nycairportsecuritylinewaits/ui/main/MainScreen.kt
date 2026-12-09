@@ -106,6 +106,7 @@ private const val ABOUT_ROUTE = "about"
 fun MainScreen(
     modifier: Modifier = Modifier,
     shortcutAirport: AirportCode? = null,
+    shortcutTerminal: String? = null,
     mainViewModel: MainViewModel = viewModel(),
 ) {
     var titleAirportCode by remember { mutableStateOf<AirportCode?>(null) }
@@ -113,6 +114,7 @@ fun MainScreen(
     val connectivityState by remember(context) { context.observeConnectivity() }
         .collectAsStateWithLifecycle(initialValue = context.currentConnectivityState)
     val navController = rememberNavController()
+    var pendingTerminal by remember { mutableStateOf(shortcutTerminal) }
     LaunchedEffect(shortcutAirport) {
         shortcutAirport?.let { navController.navigate(it.shortCode) }
     }
@@ -165,12 +167,16 @@ fun MainScreen(
                 // Create a details screen for each airport
                 AirportCode.entries.forEach { airportCode ->
                     slideAnimatedComposable(airportCode.shortCode) {
+                        val initialTerminal = remember {
+                            pendingTerminal.takeIf { airportCode == shortcutAirport }
+                        }
                         val uiStateFlow = remember(mainViewModel, airportCode) {
                             mainViewModel.getWaitTimes(airportCode)
                         }
                         // Set the title to the airport when we navigate to the details screen
                         LaunchedEffect(Unit) {
                             titleAirportCode = airportCode
+                            pendingTerminal = null
                         }
 
                         var refreshing by remember { mutableStateOf(false) }
@@ -202,6 +208,7 @@ fun MainScreen(
                                 .pullRefresh(ptrState),
                         ) {
                             MainScreenContent(
+                                initialTerminal = initialTerminal,
                                 uiState = uiState,
                                 connectivityState = connectivityState,
                                 forceUpdate = forceRefresh,
@@ -243,6 +250,7 @@ private fun setAndComputeLastGoodState(
 
 @Composable
 private fun MainScreenContent(
+    initialTerminal: String?,
     uiState: MainUiState,
     connectivityState: ConnectionState,
     modifier: Modifier = Modifier,
@@ -271,6 +279,7 @@ private fun MainScreenContent(
                     true -> LoadingScreen()
 
                     false -> AirportScreen(
+                        initialTerminal = initialTerminal,
                         modifier = Modifier,
                         uiState = uiState as MainUiState.Valid,
                         connectivityState = connectivityState,

@@ -1,0 +1,37 @@
+<resources>
+    <style name="WidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">@font/google_sans_flex_variable</item>
+        <item name="android:textColor">@color/widget_secondary</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+    <style name="WidgetText.Title">
+        <item name="android:textColor">@color/widget_primary</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontVariationSettings">"'wght' 700"</item>
+        <item name="android:text">@string/widget_preview_location</item>
+    </style>
+    <style name="WidgetText.Wait">
+        <item name="android:textColor">@color/widget_short</item>
+        <item name="android:fontVariationSettings">"'wght' 700"</item>
+        <item name="android:text">@string/widget_preview_number</item>
+    </style>
+    <style name="WidgetText.Timestamp">
+        <item name="android:textSize">15sp</item>
+        <item name="android:text">@string/widget_preview_time</item>
+    </style>
+    <style name="WidgetRefresh">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_gravity">end|top</item>
+        <item name="android:padding">9dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:src">@drawable/widget_refresh</item>
+        <item name="android:contentDescription">@string/widget_refresh</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+    </style>
+</resources>

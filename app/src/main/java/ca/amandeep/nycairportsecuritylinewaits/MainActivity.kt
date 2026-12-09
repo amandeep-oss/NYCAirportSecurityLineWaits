@@ -30,7 +30,10 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    MainScreen(shortcutAirport = shortcutAirport)
+                    MainScreen(
+                        shortcutAirport = shortcutAirport,
+                        shortcutTerminal = shortcutAirport?.let { intent.getStringExtra("terminal") },
+                    )
                 }
             }
         }

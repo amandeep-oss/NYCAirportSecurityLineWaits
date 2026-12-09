@@ -3,6 +3,7 @@ package ca.amandeep.nycairportsecuritylinewaits.data
 import ca.amandeep.nycairportsecuritylinewaits.data.model.Queue
 import com.github.ajalt.timberkt.Timber.d
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -18,6 +19,15 @@ import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+
+internal val sharedAirportRepository by lazy {
+    AirportRepository(
+        airportRemoteDataSource = AirportRemoteDataSource(AirportApiService.INSTANCE, Dispatchers.IO),
+        networkUpdateInterval = 5.minutes,
+        networkCacheTTL = 5.minutes,
+    )
+}
 
 class AirportRepository(
     private val airportRemoteDataSource: AirportRemoteDataSource,
@@ -41,11 +51,9 @@ class AirportRepository(
             recentWaitTimes(airportCode)?.let { emit(it) }
         }.distinctUntilChanged()
 
-    suspend fun prefetch(airportCode: AirportCode) {
-        fetch(airportCode, force = false)
-    }
+    suspend fun prefetch(airportCode: AirportCode): Result = fetch(airportCode, force = false)
 
-    private suspend fun fetch(airportCode: AirportCode, force: Boolean): Result =
+    internal suspend fun fetch(airportCode: AirportCode, force: Boolean): Result =
         fetchLocks.getValue(airportCode).withLock {
             // Recheck after acquiring the lock. Startup prefetch may have just filled the cache.
             val cached = airportsCache[airportCode]

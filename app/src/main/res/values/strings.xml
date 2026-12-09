@@ -46,4 +46,23 @@
     <string name="shortcut_lga_long">LaGuardia (LGA)</string>
     <string name="shortcut_jfk_short">Kennedy</string>
     <string name="shortcut_jfk_long">Kennedy (JFK)</string>
+    <string name="widget_name">Security wait time</string>
+    <string name="widget_description">Follow one security line at your terminal.</string>
+    <string name="widget_configure">Configure widget</string>
+    <string name="widget_add">Add widget</string>
+    <string name="widget_save">Save changes</string>
+    <string name="widget_refresh">Refresh wait time</string>
+    <string name="widget_refreshing">Refreshing…</string>
+    <string name="widget_airport">Airport</string>
+    <string name="widget_terminal">Terminal</string>
+    <string name="widget_line">Security line</string>
+    <string name="widget_general">General</string>
+    <string name="widget_checked">Checked %1$s</string>
+    <string name="widget_stale">Stale · %1$s</string>
+    <string name="widget_expired">Outdated</string>
+    <string name="widget_retry">Refresh needed</string>
+    <string name="widget_location">%1$s · %2$s</string>
+    <string name="widget_preview_location" translatable="false">JFK · T4</string>
+    <string name="widget_preview_time" translatable="false">9:42 AM ET</string>
+    <string name="widget_preview_number" translatable="false">5</string>
 </resources>
