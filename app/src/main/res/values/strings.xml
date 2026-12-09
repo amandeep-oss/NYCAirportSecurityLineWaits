@@ -52,7 +52,10 @@
     <string name="widget_add">Add widget</string>
     <string name="widget_save">Save changes</string>
     <string name="widget_refresh">Refresh wait time</string>
-    <string name="widget_refreshing">Refreshing…</string>
+    <string name="widget_refreshing">Refreshing wait time</string>
+    <string name="widget_refresh_done">Wait time updated</string>
+    <string name="widget_refresh_retry">Refresh failed. Tap to retry.</string>
+    <string name="widget_refresh_offline">Offline · %1$s</string>
     <string name="widget_airport">Airport</string>
     <string name="widget_terminal">Terminal</string>
     <string name="widget_line">Security line</string>

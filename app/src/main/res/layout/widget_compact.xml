@@ -47,8 +47,11 @@
             android:id="@+id/widget_time"
             style="@style/WidgetText.Timestamp" />
     </LinearLayout>
-    <ImageView
-        android:id="@+id/widget_refresh"
-        style="@style/WidgetRefresh"
+    <include
+        layout="@layout/widget_refresh_control"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="end|top"
+        android:layout_marginEnd="4dp"
         android:layout_marginTop="4dp" />
 </FrameLayout>

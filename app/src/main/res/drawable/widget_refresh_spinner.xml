@@ -1,0 +1,6 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/widget_refresh_arc">
+    <target
+        android:name="arc"
+        android:animation="@animator/widget_refresh_rotate" />
+</animated-vector>

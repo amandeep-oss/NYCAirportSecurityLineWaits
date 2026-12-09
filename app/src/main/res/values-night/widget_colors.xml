@@ -7,4 +7,7 @@
     <color name="widget_long">#E57373</color>
     <color name="widget_highlight">#302C38</color>
     <color name="widget_shade">#211F29</color>
+    <color name="widget_action">#E3C8FF</color>
+    <color name="widget_action_background">#453657</color>
+    <color name="widget_action_ripple">#32E3C8FF</color>
 </resources>

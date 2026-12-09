@@ -13,6 +13,8 @@ import android.view.View
 import android.widget.RemoteViews
 import ca.amandeep.nycairportsecuritylinewaits.MainActivity
 import ca.amandeep.nycairportsecuritylinewaits.R
+import ca.amandeep.nycairportsecuritylinewaits.util.ConnectionState
+import ca.amandeep.nycairportsecuritylinewaits.util.currentConnectivityState
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -21,7 +23,7 @@ import kotlin.time.Duration.Companion.minutes
 
 private val clock = DateTimeFormatter.ofPattern("h:mm a 'ET'", Locale.US).withZone(ZoneId.of("America/New_York"))
 
-internal fun Context.renderWidget(id: Int, state: WidgetState, refreshing: Boolean = false) {
+internal fun Context.renderWidget(id: Int, state: WidgetState) {
     val manager = AppWidgetManager.getInstance(this)
     val options = manager.getAppWidgetOptions(id)
     val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160)
@@ -31,13 +33,17 @@ internal fun Context.renderWidget(id: Int, state: WidgetState, refreshing: Boole
         .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         .putExtra("airport", state.airport.shortCode)
         .putExtra("terminal", state.terminal)
+    val generation = state.airport.refreshGeneration()
     val refresh = Intent(this, AirportWidget::class.java)
         .setAction(AirportWidget.REFRESH)
+        .setIdentifier("${state.airport.shortCode}:$generation")
+        .putExtra(AirportWidget.EXTRA_REFRESH_AIRPORT, state.airport.shortCode)
+        .putExtra(AirportWidget.EXTRA_REFRESH_GENERATION, generation)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
     val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     val openAction = PendingIntent.getActivity(this, id, open, flags)
     val refreshAction = PendingIntent.getBroadcast(this, id, refresh, flags)
-    fun layout(w: Int, h: Int) = widgetContent(state, w, h, refreshing).apply {
+    fun layout(w: Int, h: Int) = widgetContent(state, w, h, state.refreshFeedback(id)).apply {
         setOnClickPendingIntent(R.id.widget_root, openAction)
         setOnClickPendingIntent(R.id.widget_refresh, refreshAction)
     }
@@ -61,7 +67,7 @@ internal fun Context.widgetContent(
     state: WidgetState,
     width: Int,
     height: Int,
-    refreshing: Boolean = false,
+    feedback: WidgetRefreshFeedback = WidgetRefreshFeedback.Idle,
 ): RemoteViews {
     val strip = height < 110
     val wide = !strip && width >= 300
@@ -82,8 +88,10 @@ internal fun Context.widgetContent(
         minutes == null -> getString(R.string.wait_time_no_data)
         else -> minutes.toString()
     }
+    val offline = state.failed && currentConnectivityState == ConnectionState.Unavailable
     val timestamp = when {
-        refreshing -> getString(R.string.widget_refreshing)
+        offline && expired -> getString(R.string.offline_status)
+        offline -> getString(R.string.widget_refresh_offline, time)
         expired -> getString(R.string.widget_retry)
         stale -> getString(R.string.widget_stale, time)
         wide -> getString(R.string.widget_checked, time)
@@ -105,6 +113,23 @@ internal fun Context.widgetContent(
     val location = getString(R.string.widget_location, state.airport.shortCode, terminal)
     val line = getString(if (state.preCheck) R.string.precheck else R.string.widget_general)
     return RemoteViews(packageName, layout).apply {
+        val checking = feedback == WidgetRefreshFeedback.Checking
+        val updated = feedback == WidgetRefreshFeedback.Updated && !state.failed
+        setViewVisibility(R.id.widget_refresh_progress, if (checking) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_refresh_icon, if (checking) View.INVISIBLE else View.VISIBLE)
+        setImageViewResource(R.id.widget_refresh_icon, if (updated) R.drawable.widget_refresh_check else R.drawable.widget_refresh)
+        setInt(
+            R.id.widget_refresh,
+            "setBackgroundResource",
+            if (checking || updated || state.failed) R.drawable.widget_refresh_highlight else 0,
+        )
+        val refreshLabel = when {
+            checking -> R.string.widget_refreshing
+            updated -> R.string.widget_refresh_done
+            state.failed -> R.string.widget_refresh_retry
+            else -> R.string.widget_refresh
+        }
+        setContentDescription(R.id.widget_refresh, getString(refreshLabel))
         setTextViewText(R.id.widget_location, location)
         setTextViewText(R.id.widget_line, line)
         setTextViewText(R.id.widget_time, timestamp)
@@ -179,7 +204,11 @@ internal fun Context.widgetContent(
         if (!narrow) fit(R.id.widget_time, timestamp, if (short) 12 else 16, timeWidth, textLimit)
         if (strip) {
             setViewVisibility(R.id.widget_time, if (narrow) View.GONE else View.VISIBLE)
-            if (narrow) setTextViewText(R.id.widget_line, "$line · $timestamp")
+            if (narrow) {
+                val detail = "$line · $timestamp"
+                setTextViewText(R.id.widget_line, detail)
+                fit(R.id.widget_line, detail, 17, titleWidth, textLimit)
+            }
         }
         if (wide) {
             setViewVisibility(R.id.widget_gate, if (gate == null) View.GONE else View.VISIBLE)

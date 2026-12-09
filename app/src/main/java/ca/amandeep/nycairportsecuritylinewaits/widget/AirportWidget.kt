@@ -10,6 +10,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.core.content.getSystemService
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportCode
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportRepository
@@ -18,6 +19,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -25,6 +27,21 @@ import timber.log.Timber
 import kotlin.time.Duration.Companion.minutes
 
 private const val JOB_ID = 7351
+private const val MIN_SPINNER_MILLIS = 280L
+private const val CONFIRMATION_MILLIS = 1_100L
+
+internal enum class WidgetRefreshFeedback { Idle, Checking, Updated }
+
+// Accessed on the main thread by the widget receiver, job, and configuration screen.
+private data class ManualRefresh(val widgetId: Int, val feedback: WidgetRefreshFeedback)
+
+private val manualRefreshes = mutableMapOf<AirportCode, ManualRefresh>()
+private val completedAt = mutableMapOf<AirportCode, Long>()
+
+internal fun AirportCode.refreshGeneration(): Long = completedAt[this] ?: 0L
+
+internal fun WidgetState.refreshFeedback(id: Int): WidgetRefreshFeedback =
+    manualRefreshes[airport]?.takeIf { it.widgetId == id }?.feedback ?: WidgetRefreshFeedback.Idle
 
 private fun Context.widgetIds() = AppWidgetManager.getInstance(this)
     .getAppWidgetIds(ComponentName(this, AirportWidget::class.java))
@@ -55,8 +72,8 @@ internal fun Context.publishWidgets(airport: AirportCode, result: AirportReposit
     }
 }
 
-private suspend fun Context.refreshWidgets(airport: AirportCode, force: Boolean) {
-    val result = try {
+private suspend fun fetchWidgetData(airport: AirportCode, force: Boolean): AirportRepository.Result? =
+    try {
         withTimeoutOrNull(8_000) { sharedAirportRepository.fetch(airport, force) }
     } catch (error: CancellationException) {
         throw error
@@ -64,8 +81,6 @@ private suspend fun Context.refreshWidgets(airport: AirportCode, force: Boolean)
         Timber.d(error, "Widget refresh failed for %s", airport)
         null
     }
-    publishWidgets(airport, result)
-}
 
 class AirportWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -75,13 +90,39 @@ class AirportWidget : AppWidgetProvider() {
         }
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         val state = context.widgetState(id) ?: return
-        context.renderWidget(id, state, refreshing = true)
+        val airport = state.airport
+        if (intent.getStringExtra(EXTRA_REFRESH_AIRPORT) != airport.shortCode ||
+            intent.getLongExtra(EXTRA_REFRESH_GENERATION, 0L) < airport.refreshGeneration() ||
+            airport in manualRefreshes
+        ) return
+
         val pending = goAsync()
+        val app = context.applicationContext
+        manualRefreshes[airport] = ManualRefresh(id, WidgetRefreshFeedback.Checking)
         CoroutineScope(Dispatchers.Main.immediate).launch {
             try {
-                context.applicationContext.refreshWidgets(state.airport, force = true)
+                app.renderWidget(id, state)
+                val started = SystemClock.elapsedRealtime()
+                val result = fetchWidgetData(airport, force = true)
+                if (result != null) {
+                    delay((MIN_SPINNER_MILLIS - (SystemClock.elapsedRealtime() - started)).coerceAtLeast(0))
+                    manualRefreshes[airport] = ManualRefresh(id, WidgetRefreshFeedback.Updated)
+                }
+                app.publishWidgets(airport, result)
+                if (result != null) delay(CONFIRMATION_MILLIS)
             } finally {
-                pending.finish()
+                // The launcher may have queued more broadcasts while goAsync was active.
+                // Refresh the actions on every widget for this airport before accepting another tap.
+                completedAt[airport] = SystemClock.elapsedRealtime()
+                manualRefreshes.remove(airport)
+                try {
+                    for (widgetId in app.widgetIds()) {
+                        val current = app.widgetState(widgetId) ?: continue
+                        if (current.airport == airport) app.renderWidget(widgetId, current)
+                    }
+                } finally {
+                    pending.finish()
+                }
             }
         }
     }
@@ -104,6 +145,8 @@ class AirportWidget : AppWidgetProvider() {
     }
 
     companion object {
+        const val EXTRA_REFRESH_GENERATION = "refreshGeneration"
+        const val EXTRA_REFRESH_AIRPORT = "refreshAirport"
         const val REFRESH = "ca.amandeep.nycairportsecuritylinewaits.REFRESH_WIDGET"
     }
 }
@@ -115,7 +158,9 @@ class WidgetRefreshJob : JobService() {
         refresh = CoroutineScope(Dispatchers.Main).launch {
             try {
                 val airports = widgetIds().toList().mapNotNull { widgetState(it)?.airport }.distinct()
-                for (airport in airports) refreshWidgets(airport, force = false)
+                for (airport in airports) {
+                    if (airport !in manualRefreshes) publishWidgets(airport, fetchWidgetData(airport, force = false))
+                }
             } finally {
                 if (isActive) jobFinished(params, false)
             }
