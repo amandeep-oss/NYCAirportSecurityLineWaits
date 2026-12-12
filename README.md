@@ -13,6 +13,8 @@ Some features of the app:
 ## Development
 [![Build with Gradle](https://github.com/amandeepg/NYCAirportSecurityLineWaits/actions/workflows/gradle.yml/badge.svg)](https://github.com/amandeepg/NYCAirportSecurityLineWaits/actions/workflows/gradle.yml)
 
+Install JDK 25 and Android SDK Platform 37.2, then run `./gradlew assembleDebug --quiet --console=plain` from the repository root.
+
 Built with:
 * 100% Kotlin
 * UI in 100% [Jetpack Compose](https://developer.android.com/jetpack/compose)
