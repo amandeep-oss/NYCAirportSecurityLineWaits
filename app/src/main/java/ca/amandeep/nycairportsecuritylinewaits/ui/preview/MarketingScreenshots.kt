@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportCode
@@ -33,11 +35,13 @@ import java.util.Date
 fun MarketingSelectionSingleThemePreview(
     darkTheme: Boolean,
     modifier: Modifier = Modifier,
+    statusBarOffset: Dp = 0.dp,
 ) {
     MarketingScaffold(
         darkTheme = darkTheme,
         modifier = modifier,
         titleAirportCode = null,
+        statusBarOffset = statusBarOffset,
     ) { padding ->
         Selection(
             modifier = Modifier.padding(padding),
@@ -154,6 +158,7 @@ private fun MarketingScaffold(
     titleAirportCode: AirportCode?,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
+    statusBarOffset: Dp = 0.dp,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     NYCAirportSecurityLineWaitsTheme(
@@ -169,7 +174,7 @@ private fun MarketingScaffold(
                     .fillMaxSize()
                     .padding(5.dp),
             ) {
-                SyntheticStatusBar()
+                SyntheticStatusBar(modifier = Modifier.offset(y = statusBarOffset))
                 Scaffold(
                     modifier = Modifier.weight(1f),
                     topBar = {

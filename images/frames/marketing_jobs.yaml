@@ -40,5 +40,5 @@ jobs:
     device_frame: frame.webp
     output: output/night_and_day.png
     screenshots:
-      - {screenshot: 'AirportSelectionSingleThemeScreenshot_Pixel_9_Day_.*_0\.png', width: 0.68, x: 0.38, y: 0.62, rotation: -3}
-      - {screenshot: 'AirportSelectionSingleThemeScreenshot_Pixel_9_Night_.*_0\.png', width: 0.68, x: 0.62, y: 0.764, rotation: 3}
+      - {screenshot: 'AirportOverlappingThemeScreenshot_Pixel_9_Day_.*_0\.png', width: 0.68, x: 0.38, y: 0.62, rotation: -3}
+      - {screenshot: 'AirportOverlappingThemeScreenshot_Pixel_9_Night_.*_0\.png', width: 0.68, x: 0.62, y: 0.764, rotation: 3}
