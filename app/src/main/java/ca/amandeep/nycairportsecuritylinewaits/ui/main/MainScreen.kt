@@ -294,7 +294,7 @@ private fun MainScreenContent(
 }
 
 @Composable
-private fun BoxScope.AirportDecoration() {
+internal fun BoxScope.AirportDecoration() {
     Icon(
         modifier = Modifier
             .align(Alignment.BottomCenter)

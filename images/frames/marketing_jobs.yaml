@@ -4,32 +4,41 @@ defaults:
   color: center
   tolerance: 80
   zero_alpha_threshold: 50
-  device_width_ratio: 0.8
+  # Keep the frame background tall enough to cover the full portrait canvas.
+  device_width_ratio: 0.61
   search_root: ../..
   screenshot_directory: ../../app/build/outputs/screenshotTest-results/preview/debug/full/rendered/ca/amandeep/nycairportsecuritylinewaits/ui/main/MarketingScreenshotsKt
 jobs:
   - name: airport_selection
-    text: Instant <color="#FFA8D3">wait times</color> for all NYC airports.
+    text: NYC airport <br><color="#FFA8D3">security waits</color>
     device_frame: frame.webp
     output: output/airport_selection.png
     screenshot: AirportSelectionSingleThemeScreenshot_Pixel_9_Day_.*_0\.png
-  - name: night_and_day
-    text: Material design. <color="#FFA8D3">Dark</color> & <color="#FFD166">light</color> mode.
-    device_frame: frame.webp
-    output: output/night_and_day.png
-    screenshot: AirportSelectionScreenshot_Pixel_9_Night_.*_0\.png
-  - name: jfk
-    text: General & <br><color="#FFA8D3">PreCheck</color> lines.
+  - name: jfk_prefetch
+    text: General and <br><color="#FFA8D3">PreCheck</color> at JFK
     device_frame: frame.webp
     output: output/jfk_prefetch.png
-    screenshot: AirportJfkScreenshot_Pixel_9_Night_.*_0\.png
-  - name: lga
-    text: At <color="#FFA8D3">every</color> NYC area airport.
+    screenshot: AirportJfkScreenshot_Pixel_9_Day_.*_0\.png
+  - name: widgets
+    text: Wait times on <br>your <color="#FFA8D3">home screen</color>
     device_frame: frame.webp
-    output: output/lga.png
-    screenshot: AirportLgaScreenshot_Pixel_9_Day_.*_0\.png
+    output: output/widgets.png
+    screenshot: AirportWidgetsScreenshot_Pixel_9_Day_.*_0\.png
   - name: ewr
-    text: Yes, even <color="#FFA8D3">that</color> one.
+    text: Newark waits <br>by <color="#FFA8D3">checkpoint</color>
     device_frame: frame.webp
     output: output/ewr.png
-    screenshot: AirportEwrScreenshot_Pixel_9_Night_.*_0\.png
+    screenshot: AirportEwrScreenshot_Pixel_9_Day_.*_0\.png
+  - name: lga
+    text: LaGuardia waits <br>by <color="#FFA8D3">terminal</color>
+    device_frame: frame.webp
+    output: output/lga.png
+    screenshot: AirportLgaScreenshot_Pixel_9_Night_.*_0\.png
+  - name: night_and_day
+    text: Made for <br><color="#FFD166">day</color> and <color="#FFA8D3">night</color>
+    layout: overlapping
+    device_frame: frame.webp
+    output: output/night_and_day.png
+    screenshots:
+      - AirportSelectionSingleThemeScreenshot_Pixel_9_Day_.*_0\.png
+      - AirportSelectionSingleThemeScreenshot_Pixel_9_Night_.*_0\.png

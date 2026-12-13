@@ -1,23 +1,19 @@
 package ca.amandeep.nycairportsecuritylinewaits.ui.main
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import ca.amandeep.nycairportsecuritylinewaits.ui.preview.MarketingEwrPreview
 import ca.amandeep.nycairportsecuritylinewaits.ui.preview.MarketingJfkPreview
 import ca.amandeep.nycairportsecuritylinewaits.ui.preview.MarketingLgaPreview
-import ca.amandeep.nycairportsecuritylinewaits.ui.preview.MarketingSelectionPreview
 import ca.amandeep.nycairportsecuritylinewaits.ui.preview.MarketingSelectionSingleThemePreview
+import ca.amandeep.nycairportsecuritylinewaits.ui.preview.MarketingWidgetsPreview
 import ca.amandeep.nycairportsecuritylinewaits.ui.preview.PreviewPixel9DayNight
 import com.android.tools.screenshot.PreviewTest
 
 @PreviewTest
 @PreviewPixel9DayNight
 @Composable
-private fun AirportSelectionScreenshot() = MarketingSelectionPreview()
-
-@PreviewTest
-@PreviewPixel9DayNight
-@Composable
-private fun AirportSelectionSingleThemeScreenshot() = MarketingSelectionSingleThemePreview(darkTheme = false)
+private fun AirportSelectionSingleThemeScreenshot() = MarketingSelectionSingleThemePreview(darkTheme = isSystemInDarkTheme())
 
 @PreviewTest
 @PreviewPixel9DayNight
@@ -33,3 +29,8 @@ private fun AirportJfkScreenshot() = MarketingJfkPreview()
 @PreviewPixel9DayNight
 @Composable
 private fun AirportLgaScreenshot() = MarketingLgaPreview()
+
+@PreviewTest
+@PreviewPixel9DayNight
+@Composable
+private fun AirportWidgetsScreenshot() = MarketingWidgetsPreview()

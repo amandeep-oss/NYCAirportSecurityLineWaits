@@ -10,12 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.movableContentOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import ca.amandeep.nycairportsecuritylinewaits.data.AirportCode
@@ -24,6 +19,7 @@ import ca.amandeep.nycairportsecuritylinewaits.data.model.QueueType
 import ca.amandeep.nycairportsecuritylinewaits.data.model.Terminal
 import ca.amandeep.nycairportsecuritylinewaits.ui.AirportScreen
 import ca.amandeep.nycairportsecuritylinewaits.ui.main.Airport
+import ca.amandeep.nycairportsecuritylinewaits.ui.main.AirportDecoration
 import ca.amandeep.nycairportsecuritylinewaits.ui.main.MainUiState
 import ca.amandeep.nycairportsecuritylinewaits.ui.main.Queues
 import ca.amandeep.nycairportsecuritylinewaits.ui.main.Selection
@@ -32,13 +28,6 @@ import ca.amandeep.nycairportsecuritylinewaits.ui.theme.NYCAirportSecurityLineWa
 import ca.amandeep.nycairportsecuritylinewaits.util.ConnectionState
 import kotlinx.collections.immutable.persistentListOf
 import java.util.Date
-
-@Composable
-fun MarketingSelectionPreview() {
-    DiagonalSplitDeviceScreenshot { darkTheme ->
-        MarketingSelectionSingleThemePreview(darkTheme = darkTheme)
-    }
-}
 
 @Composable
 fun MarketingSelectionSingleThemePreview(
@@ -88,7 +77,7 @@ private fun MarketingAirportPreview(
                                 ),
                             ),
                             Terminal.EWR_B to persistentListOf(
-                                "40-47" to fakeQueues(
+                                "40-49" to fakeQueues(
                                     timeReg = 16,
                                     timePrecheck = 2,
                                 ),
@@ -146,8 +135,8 @@ private fun MarketingAirportPreview(
                             ),
                             Terminal.LGA_C to persistentListOf(
                                 "All gates" to fakeQueues(
-                                    timeReg = 3,
-                                    timePrecheck = 0,
+                                    timeReg = 7,
+                                    timePrecheck = 3,
                                 ),
                             ),
                         )
@@ -187,58 +176,17 @@ private fun MarketingScaffold(
                         TitleAndBackBar(
                             titleAirportCode = titleAirportCode,
                             navController = rememberNavController(),
+                            onOpenAbout = if (titleAirportCode == null) ({}) else null,
                         )
                     },
                 ) { padding ->
-                    content(padding)
+                    Box(Modifier.fillMaxSize().padding(bottom = FrameBottomInset)) {
+                        AirportDecoration()
+                        content(padding)
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun DiagonalSplitDeviceScreenshot(
-    content: @Composable (Boolean) -> Unit,
-) {
-    val slot = remember(content) {
-        movableContentOf { isDarkTheme: Boolean ->
-            content(isDarkTheme)
-        }
-    }
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .diagonalClip(clipTopRight = true),
-        ) {
-            slot(isSystemInDarkTheme())
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .diagonalClip(clipTopRight = false),
-        ) {
-            slot(!isSystemInDarkTheme())
-        }
-    }
-}
-
-private fun Modifier.diagonalClip(clipTopRight: Boolean): Modifier = drawWithContent {
-    val path = Path().apply {
-        if (clipTopRight) {
-            moveTo(0f, 0f)
-            lineTo(size.width, 0f)
-            lineTo(size.width, size.height)
-        } else {
-            moveTo(0f, 0f)
-            lineTo(0f, size.height)
-            lineTo(size.width, size.height)
-        }
-        close()
-    }
-    clipPath(path) {
-        this@drawWithContent.drawContent()
     }
 }
 
@@ -272,5 +220,8 @@ private fun fakeQueue(
     status = "Open",
 )
 
-private const val FIXED_TIME_MILLIS = 1710000000000L
+// The marketing frame masks the bottom edge of the Pixel 9 render.
+private val FrameBottomInset = 32.dp
+
+private const val FIXED_TIME_MILLIS = 1710162360000L
 private val FIXED_DATE = Date(FIXED_TIME_MILLIS)

@@ -69,6 +69,7 @@ internal fun Context.widgetContent(
     width: Int,
     height: Int,
     feedback: WidgetRefreshFeedback = WidgetRefreshFeedback.Idle,
+    now: Long = System.currentTimeMillis(),
 ): RemoteViews {
     val strip = height < 110
     val wide = !strip && width >= 300
@@ -77,7 +78,7 @@ internal fun Context.widgetContent(
         wide -> R.layout.widget_wide
         else -> R.layout.widget_compact
     }
-    val age = System.currentTimeMillis() - state.checked
+    val age = now - state.checked
     val expired = age !in 0L until 30.minutes.inWholeMilliseconds
     val stale = state.failed || age >= 20.minutes.inWholeMilliseconds
     val minutes = state.minutes?.takeUnless { expired }
