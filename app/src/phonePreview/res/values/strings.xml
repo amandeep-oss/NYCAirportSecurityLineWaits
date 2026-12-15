@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">NYC Airports Test</string>
+    <string name="widget_name">Security wait time (Test)</string>
+</resources>

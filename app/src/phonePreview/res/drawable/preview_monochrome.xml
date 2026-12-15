@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <inset
+            android:drawable="@drawable/ic_launcher_monochrome"
+            android:insetLeft="11%"
+            android:insetRight="11%"
+            android:insetTop="4%"
+            android:insetBottom="18%" />
+    </item>
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <!-- TEST lettering stays inside the circular launcher mask. -->
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="M40,67 H68 Q72,67 72,71 V77 Q72,81 68,81 H40 Q36,81 36,77 V71 Q36,67 40,67 Z
+                    M40,70 H46.4 V72 H44.25 V78 H42.15 V72 H40 Z
+                    M47.5,70 H53 V71.9 H49.6 V73.1 H52.7 V74.9 H49.6 V76.1 H53 V78 H47.5 Z
+                    M60,70 V71.9 H56.6 Q56.1,71.9 56.1,72.4 Q56.1,72.8 56.7,73 L58.5,73.45 Q60.25,73.9 60.25,75.65 Q60.25,78 57.7,78 H54.1 V76.1 H57.55 Q58.1,76.1 58.1,75.6 Q58.1,75.2 57.5,75.05 L55.75,74.6 Q54,74.15 54,72.35 Q54,70 56.5,70 Z
+                    M61.2,70 H67.6 V72 H65.45 V78 H63.35 V72 H61.2 Z" />
+        </vector>
+    </item>
+</layer-list>

@@ -65,3 +65,13 @@ use `fullRelease` for Google Play.
 <a href="https://raw.githubusercontent.com/amandeepg/NYCAirportSecurityLineWaits/master/images/frames/output/night_and_day.webp"><img src="images/frames/output/night_and_day.webp" width="45%"/></a> 
 <a href="https://raw.githubusercontent.com/amandeepg/NYCAirportSecurityLineWaits/master/images/frames/output/jfk_prefetch.webp"><img src="images/frames/output/jfk_prefetch.webp" width="45%"/></a> 
 <a href="https://raw.githubusercontent.com/amandeepg/NYCAirportSecurityLineWaits/master/images/frames/output/lga.webp"><img src="images/frames/output/lga.webp" width="45%"/></a> 
+
+## DeltaDrop phone preview
+
+Build **NYC Airports Test** (`ca.amandeep.nycairportsecuritylinewaits.phonepreview`) with
+
+```sh
+./gradlew :app:assemblePhonePreviewRelease --quiet --console=plain
+```
+
+The signed APK at `app/build/outputs/apk/phonePreview/release/app-phonePreview-release.apk` installs alongside the regular app with separate data. Use this variant for DeltaDrop.
