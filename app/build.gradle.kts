@@ -81,12 +81,7 @@ android {
             applicationIdSuffix = ".phonepreview"
             signingConfig = signingConfigs.getByName("debug")
         }
-        create("slim") {
-            dimension = "tier"
-            signingConfig = signingConfigs.getByName("debug")
-        }
     }
-    sourceSets.getByName("phonePreview").res.srcDir("src/slim/res")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_25
         targetCompatibility = JavaVersion.VERSION_25
@@ -128,17 +123,6 @@ tasks.matching {
     it.name.contains("PhonePreview") &&
         (it.name.endsWith("GoogleServices") || it.name.contains("Crashlytics"))
 }.configureEach { enabled = false }
-
-androidComponents {
-    onVariants(selector().all()) { variant ->
-        if (variant.productFlavors.any { it.second == "slim" || it.second == "phonePreview" }) {
-            variant.androidResources.localeFilters.addAll(listOf("en"))
-            variant.androidResources.aaptAdditionalParameters.addAll(
-                listOf("--preferred-density", "xxxhdpi")
-            )
-        }
-    }
-}
 
 kotlin {
     jvmToolchain(25)
@@ -224,7 +208,6 @@ dependencies {
 
     if (hasFirebaseConfig) {
         add("fullImplementation", "com.google.firebase:firebase-crashlytics:_")
-        add("slimImplementation", "com.google.firebase:firebase-crashlytics:_")
     }
 
     add("ktlint", "io.nlopez.compose.rules:ktlint:_")

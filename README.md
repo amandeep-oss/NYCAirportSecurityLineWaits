@@ -15,6 +15,8 @@ Some features of the app:
 
 Install JDK 25 and Android SDK Platform 37.2, then run `./gradlew assembleDebug --quiet --console=plain` from the repository root.
 
+Use `./gradlew :app:assembleFullRelease` to build only the regular release APK. The `assembleRelease` task builds both flavors.
+
 Built with:
 * 100% Kotlin
 * UI in 100% [Jetpack Compose](https://developer.android.com/jetpack/compose)
@@ -57,8 +59,8 @@ Build the signed bundle with:
 The output is `app/build/outputs/bundle/fullRelease/app-full-release.aab`.
 The bundle build requires all four signing properties and an existing keystore.
 Confirm its signing certificate matches the upload certificate in Play Console
-before uploading it. Debug builds and the CI `slimRelease` APK use the debug key;
-use `fullRelease` for Google Play.
+before uploading it. Debug builds and `phonePreviewRelease` use the debug key.
+Use `fullRelease` for Google Play.
 
 ## Screenshots
 <a href="https://raw.githubusercontent.com/amandeepg/NYCAirportSecurityLineWaits/master/images/frames/output/airport_selection.webp"><img src="images/frames/output/airport_selection.webp" width="45%"/></a> 
