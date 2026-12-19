@@ -94,7 +94,7 @@ android {
             engineVersion = versionFor("version.com.android.tools.screenshot..screenshot-validation-api")
             targetVariants.add("fullDebug")
             dependencies {
-                implementation("androidx.compose.ui:ui-tooling:_")
+                implementation("androidx.compose.ui:ui-tooling")
                 implementation("com.android.tools.screenshot:screenshot-validation-api:_")
             }
         }
@@ -178,15 +178,16 @@ dependencies {
         implementation("org.jspecify:jspecify:${versionFor("version.org.jspecify")}")
     }
 
+    implementation(platform(AndroidX.compose.bom))
     implementation(AndroidX.activity.compose)
     implementation(AndroidX.constraintLayout.compose)
-    implementation("androidx.compose.material3:material3:_")
-    implementation("androidx.compose.material3:material3-window-size-class:_")
-    implementation("androidx.compose.material:material:_")
-    implementation("androidx.compose.material:material-ripple:_")
-    implementation("androidx.compose.animation:animation:_")
-    implementation("androidx.compose.foundation:foundation:_")
-    implementation("androidx.compose.ui:ui:_")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material3:material3-window-size-class")
+    implementation("androidx.compose.material:material")
+    implementation("androidx.compose.material:material-ripple")
+    implementation("androidx.compose.animation:animation")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.ui:ui")
     implementation(AndroidX.core.ktx)
     implementation(AndroidX.core.splashscreen)
     implementation("androidx.datastore:datastore-preferences:_")
@@ -197,14 +198,13 @@ dependencies {
     implementation(KotlinX.collections.immutable)
     implementation(KotlinX.coroutines.android)
     implementation(platform("org.jetbrains.kotlinx:kotlinx-serialization-bom:_"))
-    implementation("androidx.compose.material:material-icons-extended:_")
+    implementation("androidx.compose.material:material-icons-extended")
 
     implementation(Square.moshi.adapters)
     implementation(Square.moshi)
     ksp(Square.moshi.kotlinCodegen)
     implementation(Square.retrofit2.converter.moshi)
     implementation(Square.retrofit2)
-    // Update Retrofit's OkHttp dependency to pick up the TLS certificate blocklist fix.
     implementation(Square.OkHttp3.okHttp)
     implementation("com.squareup.okio:okio:_")
 
@@ -217,8 +217,8 @@ dependencies {
 
     add("ktlint", "io.nlopez.compose.rules:ktlint:_")
 
-    implementation("androidx.compose.ui:ui-tooling:_")
-    debugImplementation("androidx.compose.ui:ui-tooling-preview:_")
+    implementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-tooling-preview")
 
     testImplementation(platform("org.junit:junit-bom:_"))
     testImplementation("org.junit.jupiter:junit-jupiter")
