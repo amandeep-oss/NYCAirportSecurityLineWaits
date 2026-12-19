@@ -11,8 +11,6 @@ plugins {
     id("app.cash.licensee")
 }
 
-apply(plugin = "com.android.compose.screenshot")
-
 val hasFirebaseConfig = file("google-services.json").isFile
 if (hasFirebaseConfig) {
     apply(plugin = "com.google.gms.google-services")
@@ -92,8 +90,15 @@ android {
     }
     testOptions {
         unitTests.all { it.useJUnitPlatform() }
+        screenshotTests.create("screenshotTest") {
+            engineVersion = versionFor("version.com.android.tools.screenshot..screenshot-validation-api")
+            targetVariants.add("fullDebug")
+            dependencies {
+                implementation("androidx.compose.ui:ui-tooling:_")
+                implementation("com.android.tools.screenshot:screenshot-validation-api:_")
+            }
+        }
     }
-    experimentalProperties["android.experimental.enableScreenshotTest"] = true
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -214,8 +219,6 @@ dependencies {
 
     implementation("androidx.compose.ui:ui-tooling:_")
     debugImplementation("androidx.compose.ui:ui-tooling-preview:_")
-    add("screenshotTestImplementation", "androidx.compose.ui:ui-tooling:_")
-    add("screenshotTestImplementation", "com.android.tools.screenshot:screenshot-validation-api:_")
 
     testImplementation(platform("org.junit:junit-bom:_"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -282,12 +285,7 @@ tasks.matching { it.name == "packageFullRelease" }.configureEach {
     dependsOn(fixOptimizeFullReleaseResources)
 }
 
-tasks.withType<Test>().configureEach {
-    android.sourceSets["main"].res.srcDir("src/test/res")
-    if (name.contains("ScreenshotTest")) {
-        setScanForTestClasses(true)
-        doFirst {
-            setScanForTestClasses(true)
-        }
-    }
+// Both tasks use the reference directory. Validation alone must never rewrite it.
+tasks.matching { it.name == "testFullDebugScreenshotTestDefaultTestSuite" }.configureEach {
+    mustRunAfter("updateFullDebugScreenshotTestDefaultTestSuite")
 }

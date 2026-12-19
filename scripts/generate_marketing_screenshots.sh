@@ -12,7 +12,7 @@ if [[ ! -x "${shared_runner}" ]]; then
 fi
 
 export MARKETING_REPO_ROOT="${repo_root}"
-export MARKETING_SCREENSHOT_RESULTS_DIR="app/build/outputs/screenshotTest-results/preview/debug/full/rendered/ca/amandeep/nycairportsecuritylinewaits/ui/main/MarketingScreenshotsKt"
-export MARKETING_REFERENCE_CLEANUP_DIR="app/src/screenshotTestFullDebug/reference/ca/amandeep/nycairportsecuritylinewaits/ui/main"
+export MARKETING_SCREENSHOT_RESULTS_DIR="app/build/intermediates/fullDebug/updateFullDebugScreenshotTestDefaultTestSuite/results/rendered/ca/amandeep/nycairportsecuritylinewaits/ui/main/MarketingScreenshotsKt"
+export MARKETING_REFERENCE_CLEANUP_DIR="app/src/screenshotTestDefaultFullDebug/reference/ca/amandeep/nycairportsecuritylinewaits/ui/main/MarketingScreenshotsKt"
 
 exec "${shared_runner}" "$@"

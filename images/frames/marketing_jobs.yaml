@@ -7,7 +7,7 @@ defaults:
   # Keep the frame background tall enough to cover the full portrait canvas.
   device_width_ratio: 0.61
   search_root: ../..
-  screenshot_directory: ../../app/build/outputs/screenshotTest-results/preview/debug/full/rendered/ca/amandeep/nycairportsecuritylinewaits/ui/main/MarketingScreenshotsKt
+  screenshot_directory: ../../app/build/intermediates/fullDebug/updateFullDebugScreenshotTestDefaultTestSuite/results/rendered/ca/amandeep/nycairportsecuritylinewaits/ui/main/MarketingScreenshotsKt
 jobs:
   - name: airport_selection
     text: NYC airport <br><color="#FFA8D3">security waits</color>
