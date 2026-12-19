@@ -73,79 +73,87 @@ private fun MarketingAirportPreview(
                 lastUpdated = FIXED_TIME_MILLIS,
                 airport = Airport(
                     terminals = when (airportCode) {
-                        AirportCode.EWR -> persistentListOf(
-                            Terminal.EWR_A to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 7,
-                                    timePrecheck = 2,
+                        AirportCode.EWR -> {
+                            persistentListOf(
+                                Terminal.EWR_A to persistentListOf(
+                                    "All gates" to fakeQueues(
+                                        timeReg = 7,
+                                        timePrecheck = 2,
+                                    ),
                                 ),
-                            ),
-                            Terminal.EWR_B to persistentListOf(
-                                "40-49" to fakeQueues(
-                                    timeReg = 16,
-                                    timePrecheck = 2,
+                                Terminal.EWR_B to persistentListOf(
+                                    "40-49" to fakeQueues(
+                                        timeReg = 16,
+                                        timePrecheck = 2,
+                                    ),
+                                    "51-57" to fakeQueues(
+                                        timeReg = 11,
+                                    ),
+                                    "60-68" to fakeQueues(
+                                        timeReg = 5,
+                                    ),
                                 ),
-                                "51-57" to fakeQueues(
-                                    timeReg = 11,
+                                Terminal.EWR_C to persistentListOf(
+                                    "All gates" to fakeQueues(
+                                        timeReg = 14,
+                                        timePrecheck = 6,
+                                    ),
                                 ),
-                                "60-68" to fakeQueues(
-                                    timeReg = 5,
-                                ),
-                            ),
-                            Terminal.EWR_C to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 14,
-                                    timePrecheck = 6,
-                                ),
-                            ),
-                        )
+                            )
+                        }
 
-                        AirportCode.JFK -> persistentListOf(
-                            Terminal.JFK_1 to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 42,
-                                    timePrecheck = 8,
+                        AirportCode.JFK -> {
+                            persistentListOf(
+                                Terminal.JFK_1 to persistentListOf(
+                                    "All gates" to fakeQueues(
+                                        timeReg = 42,
+                                        timePrecheck = 8,
+                                    ),
                                 ),
-                            ),
-                            Terminal.JFK_4 to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 15,
-                                    timePrecheck = 5,
+                                Terminal.JFK_4 to persistentListOf(
+                                    "All gates" to fakeQueues(
+                                        timeReg = 15,
+                                        timePrecheck = 5,
+                                    ),
                                 ),
-                            ),
-                            Terminal.JFK_5 to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 31,
-                                    timePrecheck = 10,
+                                Terminal.JFK_5 to persistentListOf(
+                                    "All gates" to fakeQueues(
+                                        timeReg = 31,
+                                        timePrecheck = 10,
+                                    ),
                                 ),
-                            ),
-                            Terminal.JFK_6 to persistentListOf(
-                                "All gates" to Queues(general = null, preCheck = null),
-                            ),
-                            Terminal.JFK_8 to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 19,
-                                    timePrecheck = 14,
+                                Terminal.JFK_6 to persistentListOf(
+                                    "All gates" to Queues(general = null, preCheck = null),
                                 ),
-                            ),
-                        )
+                                Terminal.JFK_8 to persistentListOf(
+                                    "All gates" to fakeQueues(
+                                        timeReg = 19,
+                                        timePrecheck = 14,
+                                    ),
+                                ),
+                            )
+                        }
 
-                        AirportCode.LGA -> persistentListOf(
-                            Terminal.LGA_B to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 15,
-                                    timePrecheck = 1,
+                        AirportCode.LGA -> {
+                            persistentListOf(
+                                Terminal.LGA_B to persistentListOf(
+                                    "All gates" to fakeQueues(
+                                        timeReg = 15,
+                                        timePrecheck = 1,
+                                    ),
                                 ),
-                            ),
-                            Terminal.LGA_C to persistentListOf(
-                                "All gates" to fakeQueues(
-                                    timeReg = 7,
-                                    timePrecheck = 3,
+                                Terminal.LGA_C to persistentListOf(
+                                    "All gates" to fakeQueues(
+                                        timeReg = 7,
+                                        timePrecheck = 3,
+                                    ),
                                 ),
-                            ),
-                        )
+                            )
+                        }
 
-                        else -> persistentListOf()
+                        else -> {
+                            persistentListOf()
+                        }
                     },
                 ),
             ),

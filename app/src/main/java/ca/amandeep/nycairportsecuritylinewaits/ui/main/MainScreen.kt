@@ -279,14 +279,18 @@ private fun MainScreenContent(
                 label = "main crossfade",
             ) { isLoading ->
                 when (isLoading) {
-                    true -> LoadingScreen()
+                    true -> {
+                        LoadingScreen()
+                    }
 
-                    false -> AirportScreen(
-                        initialTerminal = initialTerminal,
-                        modifier = Modifier,
-                        uiState = uiState as MainUiState.Valid,
-                        connectivityState = connectivityState,
-                    )
+                    false -> {
+                        AirportScreen(
+                            initialTerminal = initialTerminal,
+                            modifier = Modifier,
+                            uiState = uiState as MainUiState.Valid,
+                            connectivityState = connectivityState,
+                        )
+                    }
                 }
             }
         }
@@ -351,16 +355,22 @@ fun TitleAndBackBar(
         modifier = modifier,
         title = {
             when {
-                displayed.isAbout -> Text(stringResource(R.string.about), modifier = contentOpacity)
+                displayed.isAbout -> {
+                    Text(stringResource(R.string.about), modifier = contentOpacity)
+                }
 
-                airport == null -> Text(stringResource(R.string.app_name), modifier = contentOpacity)
+                airport == null -> {
+                    Text(stringResource(R.string.app_name), modifier = contentOpacity)
+                }
 
-                else -> Column(
-                    modifier = contentOpacity,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(airport.shortCode)
-                    Text(airport.fullName, style = MaterialTheme.typography.bodySmall)
+                else -> {
+                    Column(
+                        modifier = contentOpacity,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(airport.shortCode)
+                        Text(airport.fullName, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         },

@@ -173,42 +173,60 @@ private fun LoadedAirportCard(
                                 OFFWHITE_BORDER
                             }
                             when (terminal) {
-                                Terminal.EWR_A -> m.roundedTerminalHeader(TERMINAL_RED, whiteBorder)
+                                Terminal.EWR_A -> {
+                                    m.roundedTerminalHeader(TERMINAL_RED, whiteBorder)
+                                }
 
-                                Terminal.EWR_B -> m.roundedTerminalHeader(
-                                    TERMINAL_BLUE,
-                                    whiteBorder,
-                                    shiftedDown = true,
-                                )
+                                Terminal.EWR_B -> {
+                                    m.roundedTerminalHeader(
+                                        TERMINAL_BLUE,
+                                        whiteBorder,
+                                        shiftedDown = true,
+                                    )
+                                }
 
-                                Terminal.EWR_C -> m.roundedTerminalHeader(
-                                    TERMINAL_GREEN,
-                                    whiteBorder,
-                                )
+                                Terminal.EWR_C -> {
+                                    m.roundedTerminalHeader(
+                                        TERMINAL_GREEN,
+                                        whiteBorder,
+                                    )
+                                }
 
-                                Terminal.JFK_1, Terminal.LGA_B -> m.squareTerminalHeader(
-                                    TERMINAL_GREEN,
-                                    whiteBorder,
-                                )
+                                Terminal.JFK_1, Terminal.LGA_B -> {
+                                    m.squareTerminalHeader(
+                                        TERMINAL_GREEN,
+                                        whiteBorder,
+                                    )
+                                }
 
-                                Terminal.JFK_4 -> m.squareTerminalHeader(TERMINAL_BLUE, whiteBorder)
+                                Terminal.JFK_4 -> {
+                                    m.squareTerminalHeader(TERMINAL_BLUE, whiteBorder)
+                                }
 
-                                Terminal.JFK_5 -> m.squareTerminalHeader(
-                                    TERMINAL_YELLOW,
-                                    Color.Black,
-                                )
+                                Terminal.JFK_5 -> {
+                                    m.squareTerminalHeader(
+                                        TERMINAL_YELLOW,
+                                        Color.Black,
+                                    )
+                                }
 
-                                Terminal.JFK_8, Terminal.LGA_C -> m.squareTerminalHeader(
-                                    TERMINAL_RED,
-                                    whiteBorder,
-                                )
+                                Terminal.JFK_8, Terminal.LGA_C -> {
+                                    m.squareTerminalHeader(
+                                        TERMINAL_RED,
+                                        whiteBorder,
+                                    )
+                                }
 
-                                Terminal.LGA_A -> m.squareTerminalHeader(TERMINAL_BLUE, whiteBorder)
+                                Terminal.LGA_A -> {
+                                    m.squareTerminalHeader(TERMINAL_BLUE, whiteBorder)
+                                }
 
-                                else -> m.squareTerminalHeader(
-                                    MaterialTheme.colorScheme.primary,
-                                    whiteBorder,
-                                )
+                                else -> {
+                                    m.squareTerminalHeader(
+                                        MaterialTheme.colorScheme.primary,
+                                        whiteBorder,
+                                    )
+                                }
                             }
                         }.badgeLayout(
                             offsetX = if (terminal == Terminal.EWR_B) 3.dp.value.toInt() else 0,
